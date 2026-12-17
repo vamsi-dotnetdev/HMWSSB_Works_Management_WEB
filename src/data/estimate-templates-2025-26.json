@@ -1,0 +1,489 @@
+{
+  "meta": {
+    "name": "Estimate templates – grouped items with sub-entries",
+    "source": "Estimate application (Frontend B), sheet KEY DATA MAIN of the master workbook Data 2025-26 July2025",
+    "edition": "2025-26",
+    "items": 22
+  },
+  "items": [
+    {
+      "c": "PHE-EXC-1",
+      "n": "Earth work excavation for pipe lines (including / excluding back filling as stated)",
+      "u": "Cum",
+      "m": "lbd",
+      "s": [
+        [
+          "Loamy and clayey soils - manual - including back filling",
+          523.7
+        ],
+        [
+          "Loamy and clayey soils - mechanical - including back filling",
+          230.6
+        ],
+        [
+          "Hard rock, blasting required - mechanical - excluding back filling",
+          1287
+        ],
+        [
+          "Hard rock, blasting prohibited - manual - excluding back filling",
+          3661
+        ]
+      ]
+    },
+    {
+      "c": "PHE-RCUT-1",
+      "n": "Road cutting (per cum of road crust cut)",
+      "u": "Cum",
+      "m": "lbd",
+      "s": [
+        [
+          "BT road cutting",
+          1441.68
+        ],
+        [
+          "CC road cutting",
+          2998.7
+        ],
+        [
+          "WBM road cutting",
+          368.57
+        ]
+      ]
+    },
+    {
+      "c": "PHE-REFILL-1",
+      "n": "Refilling of trenches with excavated soil",
+      "u": "Cum",
+      "m": "lbd",
+      "r": 277.2
+    },
+    {
+      "c": "PHE-FILL-1",
+      "n": "Supply and filling of bedding / filling material",
+      "u": "Cum",
+      "m": "lbd",
+      "s": [
+        [
+          "Gravel",
+          738.06
+        ],
+        [
+          "Quarry dust / quarry spalling",
+          665.5
+        ]
+      ]
+    },
+    {
+      "c": "PHE-CART-1",
+      "n": "Carting of surplus earth up to 8 km lead",
+      "u": "Cum",
+      "m": "lbd",
+      "r": 192.14
+    },
+    {
+      "c": "PHE-BARR-1",
+      "n": "Barricading, boarding, lighting and watching",
+      "u": "Rmt",
+      "m": "l",
+      "r": 245.1
+    },
+    {
+      "c": "PHE-DEWAT-1",
+      "n": "Baling out water with pump set",
+      "u": "Hour",
+      "m": "qty",
+      "s": [
+        [
+          "Oil engine driven pump set, 5 HP",
+          430.93
+        ],
+        [
+          "Oil engine driven pump set, 10 HP",
+          584.47
+        ],
+        [
+          "Electric driven pump set, 5 HP",
+          269.08
+        ],
+        [
+          "Electric driven pump set, 10 HP",
+          332.8
+        ]
+      ]
+    },
+    {
+      "c": "PHE-DIP-K9",
+      "n": "Supply of DI pipe, class K9 (per metre)",
+      "u": "Rmt",
+      "m": "l",
+      "s": [
+        [
+          "100 mm dia",
+          1873.16
+        ],
+        [
+          "150 mm dia",
+          2780.05
+        ],
+        [
+          "200 mm dia",
+          3718.55
+        ],
+        [
+          "250 mm dia",
+          4868.76
+        ],
+        [
+          "300 mm dia",
+          6135.39
+        ],
+        [
+          "350 mm dia",
+          7695.69
+        ],
+        [
+          "400 mm dia",
+          9200.38
+        ],
+        [
+          "450 mm dia",
+          11027.91
+        ],
+        [
+          "500 mm dia",
+          12838.3
+        ],
+        [
+          "600 mm dia",
+          16933.85
+        ]
+      ]
+    },
+    {
+      "c": "PHE-DIP-K7",
+      "n": "Supply of DI pipe, class K7 (per metre)",
+      "u": "Rmt",
+      "m": "l",
+      "s": [
+        [
+          "100 mm dia",
+          1600.55
+        ],
+        [
+          "150 mm dia",
+          2264.43
+        ],
+        [
+          "200 mm dia",
+          3010.72
+        ],
+        [
+          "250 mm dia",
+          4007.2
+        ],
+        [
+          "300 mm dia",
+          5195.43
+        ],
+        [
+          "350 mm dia",
+          6478.86
+        ],
+        [
+          "400 mm dia",
+          7794.37
+        ],
+        [
+          "450 mm dia",
+          9352.66
+        ],
+        [
+          "500 mm dia",
+          11113.25
+        ],
+        [
+          "600 mm dia",
+          14852.87
+        ]
+      ]
+    },
+    {
+      "c": "PHE-LOW-1",
+      "n": "Lowering of pipe in trench (per metre)",
+      "u": "Rmt",
+      "m": "l",
+      "s": [
+        [
+          "100 mm dia",
+          68
+        ],
+        [
+          "150 mm dia",
+          110.7
+        ],
+        [
+          "200 mm dia",
+          161
+        ],
+        [
+          "250 mm dia",
+          217.5
+        ],
+        [
+          "300 mm dia",
+          281.3
+        ],
+        [
+          "350 mm dia",
+          352.9
+        ],
+        [
+          "400 mm dia",
+          430.6
+        ],
+        [
+          "450 mm dia",
+          521
+        ],
+        [
+          "500 mm dia",
+          607.3
+        ],
+        [
+          "600 mm dia",
+          810.8
+        ]
+      ]
+    },
+    {
+      "c": "PHE-JNT-1",
+      "n": "Jointing of pipe (per joint) - rate as listed in master, unit to be confirmed",
+      "u": "Each",
+      "m": "nos",
+      "s": [
+        [
+          "100 mm dia",
+          186.6
+        ],
+        [
+          "150 mm dia",
+          227
+        ],
+        [
+          "200 mm dia",
+          247.7
+        ],
+        [
+          "250 mm dia",
+          280
+        ],
+        [
+          "300 mm dia",
+          319
+        ],
+        [
+          "350 mm dia",
+          378.2
+        ],
+        [
+          "400 mm dia",
+          409.2
+        ],
+        [
+          "450 mm dia",
+          469.1
+        ],
+        [
+          "500 mm dia",
+          509.4
+        ],
+        [
+          "600 mm dia",
+          590.1
+        ]
+      ]
+    },
+    {
+      "c": "PHE-SPL-CI",
+      "n": "Cost of CI specials",
+      "u": "Kg",
+      "m": "qty",
+      "r": 77.67
+    },
+    {
+      "c": "PHE-SPL-DI",
+      "n": "Supply of DI specials (spun ductile iron) incl. overheads and profit",
+      "u": "Kg",
+      "m": "qty",
+      "s": [
+        [
+          "Specials up to 500 x 500 mm",
+          148.2241
+        ],
+        [
+          "Specials above 500 x 500 mm",
+          162.60405
+        ]
+      ]
+    },
+    {
+      "c": "PHE-DUM-1",
+      "n": "Dummy arrangement",
+      "u": "Each",
+      "m": "nos",
+      "s": [
+        [
+          "100 mm dia",
+          3575.85
+        ],
+        [
+          "150 mm dia",
+          6051.85
+        ]
+      ]
+    },
+    {
+      "c": "PHE-VCH-1",
+      "n": "Construction of valve / sluice valve chamber",
+      "u": "Each",
+      "m": "nos",
+      "s": [
+        [
+          "Valve chamber, distribution lines, up to 200 mm dia valves (0.90 m bottom, 1.00 m depth)",
+          8565.7
+        ],
+        [
+          "Sluice valve chamber, 250 mm to 400 mm dia pipe line",
+          28506
+        ]
+      ]
+    },
+    {
+      "c": "RBR-PCC-1",
+      "n": "Plain cement concrete including area allowance 40% and CP and OH 10.615%",
+      "u": "Cum",
+      "m": "lbd",
+      "s": [
+        [
+          "1:4:8, 40 mm gauge, machine mixing",
+          5357.71
+        ],
+        [
+          "M10 (1:3:6), 40 mm gauge, hand mixing",
+          5786.19
+        ],
+        [
+          "1:2:4, 20 mm graded metal, hand mixing",
+          6464.42
+        ],
+        [
+          "1:2:4, 20 mm graded metal, machine mixing",
+          6233.54
+        ],
+        [
+          "M15 (1:2.5:5), hand mixing",
+          6200.21
+        ]
+      ]
+    },
+    {
+      "c": "RBR-BRK-1",
+      "n": "Brick / masonry work",
+      "u": "Cum",
+      "m": "lbd",
+      "s": [
+        [
+          "Brick masonry, 2nd class bricks, CM 1:4",
+          9091.36
+        ],
+        [
+          "Brick masonry, 2nd class bricks, CM 1:5",
+          9007.7
+        ],
+        [
+          "Brick masonry, 1st sort, 1:6",
+          7091.42
+        ],
+        [
+          "Brick masonry, 2nd sort, 1:6",
+          6205.86
+        ],
+        [
+          "Reconstruction, 1:6",
+          4553.2
+        ]
+      ]
+    },
+    {
+      "c": "RBR-PNT-1",
+      "n": "Cement pointing on CRS / brick / RR masonry",
+      "u": "Sqm",
+      "m": "lb",
+      "s": [
+        [
+          "Raised cement pointing, CRS 1:3",
+          155.13
+        ],
+        [
+          "Flush cement pointing",
+          137.82
+        ]
+      ]
+    },
+    {
+      "c": "RBR-STL-1",
+      "n": "Supply and delivery of HYSD reinforcement steel (primary ore), incl. area allowance and CP and OH",
+      "u": "Kg",
+      "m": "qty",
+      "r": 89.7707
+    },
+    {
+      "c": "PHE-TAP-1",
+      "n": "Drilling and tapping CI / DI main and fixing brass screw ferrule",
+      "u": "Each",
+      "m": "nos",
+      "s": [
+        [
+          "15 mm",
+          139.3
+        ],
+        [
+          "20 mm",
+          160.8
+        ]
+      ]
+    },
+    {
+      "c": "PHE-PPC-1",
+      "n": "MDPE PPC connection",
+      "u": "Each",
+      "m": "nos",
+      "s": [
+        [
+          "1/2 inch",
+          263.7
+        ],
+        [
+          "3/4 inch",
+          275.3
+        ]
+      ]
+    },
+    {
+      "c": "PHE-MAT-1",
+      "n": "Jointing materials (basic rates)",
+      "u": "Kg",
+      "m": "qty",
+      "s": [
+        [
+          "Pig lead",
+          330
+        ],
+        [
+          "Spun yarn",
+          130
+        ]
+      ]
+    }
+  ]
+}

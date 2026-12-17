@@ -1,0 +1,87 @@
+/* Login page */
+.login{position:relative;overflow:hidden;min-height:100vh;min-height:100dvh;display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);align-items:center;
+  color:#fff;padding:0 3vw 0 4vw;
+  background:radial-gradient(ellipse at 15% 10%,#0a3f9e 0%,transparent 55%),linear-gradient(180deg,#0d52bd 0%,#1d74da 45%,#5aa9ec 75%,#9fd0f5 100%)}
+/* scenery strip along the bottom, faded into the sky at its top edge */
+.lg-scene{position:absolute;left:0;bottom:0;width:100%;height:auto;min-height:230px;object-fit:cover;object-position:left bottom;pointer-events:none;
+  -webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 12%);mask-image:linear-gradient(to bottom,transparent 0,#000 12%)}
+.lg-swoosh{position:absolute;right:0;top:0;width:44%;height:100%;pointer-events:none}
+.lg-wave{position:absolute;left:0;right:0;bottom:0;width:100%;height:clamp(90px,10vw,150px);pointer-events:none}
+
+/* Left column. The bottom padding keeps room for the scenery and the "Secure · Digital signatures" line.
+   It shrinks with the window height (clamp + vh), so the page fits a normal laptop screen without a scrollbar;
+   on very short windows the page simply scrolls. */
+.lg-side{position:relative;z-index:1;padding:clamp(14px,4vh,32px) 0 clamp(72px,14vh,130px);max-width:780px}
+.lg-side hr{border:0;border-top:1px solid #ffffff55;margin:clamp(10px,2.4vh,18px) 0 clamp(12px,2.6vh,20px);max-width:640px}
+.lg-brand{display:block;width:100%;max-width:clamp(300px,24vw,420px);height:auto}
+.lg-prod{display:flex;align-items:center;gap:18px}
+.lg-dropi{color:#5cc3ff;display:flex}
+.lg-prod b{display:block;font-size:clamp(34px,3.6vw,54px);line-height:1;font-weight:700;letter-spacing:.01em}
+.lg-prod div>span{display:block;font-size:clamp(15px,1.4vw,21px);margin-top:8px}
+.lg-tag{color:#5cc3ff;font-size:clamp(18px,1.9vw,27px);line-height:1.25;margin:clamp(14px,2vh,26px) 0 clamp(12px,1.8vh,18px);font-weight:700;max-width:640px;text-shadow:0 1px 2px #0003}
+.lg-feat{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:12px;max-width:740px}
+.lg-feat li{width:132px;min-height:clamp(88px,12vh,104px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center;
+  padding:12px 10px;border-radius:14px;background:#ffffff26;border:1px solid #ffffff59;box-shadow:inset 0 1px 0 #ffffff40;
+  -webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);font-size:14px;font-weight:600;line-height:1.25}
+
+.lg-main{position:relative;z-index:2;display:flex;justify-content:flex-end;align-self:center;padding:24px 0}
+.lg-card{position:relative;overflow:hidden;width:100%;max-width:450px;background:#fff;color:var(--ink);border-radius:24px;
+  box-shadow:0 24px 60px #06265a55;padding:clamp(26px,4vh,38px) 32px clamp(64px,9vh,84px);display:grid;gap:clamp(10px,1.6vh,14px)}
+.lg-card h1{margin:0;text-align:center;font-size:clamp(26px,2.1vw,32px);font-weight:700;color:#0b3d91}
+.lg-sub{margin:-4px 0 clamp(6px,1.2vh,12px);text-align:center;color:#1d3557;font-size:15px}
+.lg-in{display:flex;align-items:center;gap:14px;border:1.5px solid #cfe0f3;border-radius:12px;padding:0 14px;min-height:clamp(48px,6.5vh,54px);color:#0b3d91;background:#fff}
+.lg-in:focus-within{border-color:#1a73e8;box-shadow:0 0 0 3px #1a73e833}
+.lg-in input,.lg-in select{flex:1;border:0;outline:0;background:transparent;font-size:16px;height:clamp(44px,6vh,50px);min-height:0;color:var(--ink);padding:0;width:100%;border-radius:0}
+.lg-in input::placeholder{color:#5b6b80}
+/* Chrome / Edge autofill: keep the white field and normal text size instead of the browser's blue box */
+.lg-in input:-webkit-autofill,.lg-in input:-webkit-autofill:hover,.lg-in input:-webkit-autofill:focus{
+  -webkit-box-shadow:0 0 0 1000px #fff inset;box-shadow:0 0 0 1000px #fff inset;-webkit-text-fill-color:var(--ink);caret-color:var(--ink);
+  font-size:16px;font-family:inherit;transition:background-color 9999s ease-out 0s}
+.lg-in input:-webkit-autofill::first-line{font-size:16px;font-family:inherit}
+.lg-in select{cursor:pointer;-webkit-appearance:none;appearance:none;padding-right:28px;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%230b3d91' stroke-width='2.5' stroke-linecap='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") no-repeat right 4px center}
+.lg-in select.lg-ph{color:#5b6b80}
+.lg-in select option{color:var(--ink)}
+.lg-eye{border:0;background:none;color:#0b3d91;cursor:pointer;display:flex;padding:6px;min-width:40px;min-height:40px;align-items:center;justify-content:center}
+.lg-err{margin:0;color:#b42318;background:var(--accbg);border-radius:8px;padding:8px 12px;font-size:14px}
+.lg-go{display:flex;align-items:center;justify-content:center;gap:12px;border:0;border-radius:12px;color:#fff;font-weight:600;font-size:19px;min-height:clamp(48px,6.5vh,54px);cursor:pointer;margin-top:4px;
+  background:linear-gradient(90deg,#0a4fa8 0%,#0f68c9 55%,#1aa0e6 100%);box-shadow:0 8px 18px #0a4fa833}
+.lg-go:hover{filter:brightness(1.07)}
+.lg-go:focus-visible{outline:3px solid #0b3d91;outline-offset:2px}
+.lg-cardwave{position:absolute;left:0;right:0;bottom:0;width:100%;height:64px;pointer-events:none}
+
+.lg-badges{position:absolute;z-index:3;left:4vw;bottom:clamp(16px,2vw,28px);list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px 0}
+.lg-badges li{display:flex;align-items:center;gap:10px;font-size:15px;font-weight:500;padding:0 18px;border-left:1px solid #ffffff66}
+.lg-badges li:first-child{padding-left:0;border-left:0}
+
+@media(max-width:1100px){.lg-feat li{width:120px;min-height:96px;font-size:13px}}
+@media(max-width:900px){
+  .login{grid-template-columns:minmax(0,1fr);align-items:start;padding:0 18px 150px}
+  .lg-main{justify-content:center}
+  .lg-side{padding:24px 0 8px}
+  .lg-brand{max-width:280px}
+  .lg-side hr{margin:16px 0}
+  .lg-dropi svg{width:44px;height:44px}
+  .lg-feat{display:none}
+  .lg-swoosh{display:none}
+  .lg-main{padding:12px 0 20px}
+  .lg-card{padding:28px 20px 72px}
+  .lg-cardwave{height:56px}
+  .lg-badges{left:18px;right:18px}
+  .lg-badges li{font-size:13px;padding:0 10px}
+}
+@media(prefers-reduced-motion:no-preference){.lg-card{animation:lgIn .35s ease-out}}
+@keyframes lgIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+/* language switch on the login page */
+.lg-lang{position:fixed;top:18px;inset-inline-end:3vw;z-index:3;display:flex;gap:2px;padding:4px;border-radius:12px;background:#ffffff26;border:1px solid #ffffff59;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.lg-lang button{border:0;background:transparent;color:#fff;font:inherit;font-size:14px;padding:6px 12px;border-radius:8px;cursor:pointer;min-height:34px}
+.lg-lang button.on{background:#fff;color:#0b3d91;font-weight:600}
+@media(max-width:900px){.lg-lang{position:absolute;top:12px;inset-inline-end:12px}.lg-main{position:static}.lg-side{padding-top:64px!important}}
+/* keep Logout visible on phones */
+@media(max-width:600px){.hbtn.lo{display:inline-block}}
+
+/* administrator second factor (OTP) */
+.lg-mfa{background:#f1f7ff;border:1px solid #cfe1f8;border-radius:12px;padding:10px 12px;margin:4px 0 10px}
+.lg-mfa p{margin:0 0 8px;font-size:13.5px;line-height:1.45;color:#1e3a5f}
+.lg-mfa .lg-in{margin-bottom:6px}
+.lg-link{background:none;border:0;color:#0b3d91;cursor:pointer;font-size:13px;padding:2px 0;text-decoration:underline}
