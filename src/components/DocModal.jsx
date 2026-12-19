@@ -10,7 +10,163 @@ import { downloadWord, printEl } from '../lib/export.js';
 import { billCalc } from '../lib/execution.js';
 import { Dialog, DialogActions } from '@mui/material';
 import { Btn } from './ui/index.jsx';
+function printScheduleA(el, id) {
+  if (!el) return false;
 
+  const w = window.open('', '_blank');
+
+  if (!w) return false;
+
+  const doc = w.document;
+
+  doc.title =
+    'Schedule A - ' + String(id).replaceAll('/', '-');
+
+  const style = doc.createElement('style');
+
+  style.textContent = `
+    @page {
+      size: A4 landscape;
+      margin: 12mm;
+    }
+
+    body {
+      margin: 0;
+      color: #142b42;
+      font: 11pt/1.45 Arial, sans-serif;
+      print-color-adjust: exact;
+      -webkit-print-color-adjust: exact;
+    }
+
+    /* Board heading */
+
+    .dh {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 4px;
+    }
+
+    .dh img {
+      height: 40px;
+    }
+
+    /* Circle, division and section */
+
+    .small {
+      font-size: 10pt;
+      color: #536170;
+    }
+
+    /* Schedule A heading */
+
+    h2 {
+      text-align: center;
+      color: #154681;
+      font-size: 14pt;
+      margin: 6px 0 16px;
+    }
+
+    /* Work and proposal details */
+
+    p {
+      overflow-wrap: anywhere;
+    }
+
+    /* Table layout */
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 10.5pt;
+    }
+
+    thead {
+      display: table-header-group;
+    }
+
+    /* Prevent rows from splitting across pages */
+
+    tr,
+    .stamp {
+      break-inside: avoid;
+    }
+
+    tr:has(+ .tot) {
+      break-after: avoid;
+    }
+
+    th,
+    td {
+      border: 1px solid #cad6e1;
+      padding: 6px 8px;
+      text-align: left;
+      vertical-align: top;
+    }
+
+    /* Table header */
+
+    th {
+      background: #edf6ff;
+    }
+
+    /* Description column */
+
+    td:nth-child(2) {
+      width: 52%;
+      overflow-wrap: anywhere;
+    }
+
+    /* Quantity, rate and amount */
+
+    .n {
+      text-align: right;
+      white-space: nowrap;
+    }
+
+    /* Total row */
+
+    .tot td {
+      background: #eaf3ff;
+      color: #154681;
+      font-weight: bold;
+    }
+
+    /* Signature stamp */
+
+    .stamp {
+      display: inline-block;
+      color: #187647;
+      border: 2px solid currentColor;
+      padding: 6px 10px;
+      border-radius: 8px;
+      font: bold 9.5pt Arial, sans-serif;
+    }
+  `;
+
+  doc.head.append(style);
+
+  // Copy the existing Schedule A document.
+  const copy = el.cloneNode(true);
+
+  // Use the existing HMWSSB logo.
+  copy.querySelector('img').src = hmLogo;
+
+  doc.body.append(copy);
+
+  // Wait for the logo before opening the print dialog.
+  const print = () => {
+    w.focus();
+    w.print();
+  };
+
+  copy.querySelector('img')
+    .decode()
+    .then(print, print);
+
+  return true;
+}
 function ItemTable({ g, f = 1 }) {
   return (
     <div className="scroll"><table>
@@ -105,7 +261,23 @@ export default function DocModal() {
         <Doc kind={modal.kind} p={p} bill={modal.bill} />
         <DialogActions sx={{ px: 0, pt: 2 }}>
           <Btn className="btn" onClick={() => downloadWord(box.current.querySelector('.doc'), modal.kind + '-' + p.id.replace(/\W+/g, '-') + '.doc')}>Download Word</Btn>
-          <Btn className="btn" onClick={() => { if (!printEl(box.current.querySelector('.doc'))) toast('Printing is blocked in this preview – it works in the browser'); }}>Print / save as PDF</Btn>
+          <Btn
+  className="btn"
+  onClick={() => {
+    const el = box.current.querySelector('.doc');
+
+    const ok =
+      modal.kind === 'sa'
+        ? printScheduleA(el, p.id)
+        : printEl(el);
+
+    if (!ok) {
+      toast('Allow pop-ups to print this document');
+    }
+  }}
+>
+  Print / save as PDF
+</Btn>
           <Btn className="btn" data-act="copydoc" onClick={copy}>Copy text</Btn>
           <Btn className="btn p" data-act="close" onClick={() => setModal(null)}>Close</Btn>
         </DialogActions>

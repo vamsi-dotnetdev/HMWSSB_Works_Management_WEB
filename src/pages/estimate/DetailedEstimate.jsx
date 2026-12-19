@@ -218,7 +218,7 @@ function EstimateTabs({ p, upd, cur, setCur, ro }) {
   const curCount = curName ? of(curName, cur).length : 0;
   return (
     <Section className="card" style={{ marginBottom: 14 }}>
-      <H3>3.1 Detailed estimates in this proposal</H3>
+      <H3>Detailed estimates in this proposal</H3>
       <Block className="row" style={{ gap: 8, flexWrap: 'wrap', alignItems: 'flex-end' }}>
         {ests.map((e, i) => (
           <Btn key={e} className={'btn' + (i === cur ? ' p' : '')} onClick={() => setCur(i)}>
@@ -272,12 +272,12 @@ export default function DetailedEstimate({ p, upd, ro }) {
   return (
     <section className="estimate-section-three" aria-labelledby="estimate-section-three-title">
       <style>{estimateStyles}</style>
-      <H2 id="estimate-section-three-title">3. Estimate</H2>
+      <H2 id="estimate-section-three-title">Estimate</H2>
       <EstimateTabs p={p} upd={upd} cur={Math.min(cur, ests.length - 1)} setCur={setCur} ro={ro} />
       {/* <RateWarnings p={p} upd={upd} ro={ro} /> */}
       <Section style={{ marginTop: 14 }} id="measSheet">
         <Block className="row" style={{ justifyContent: 'space-between', alignItems: 'flex-end', gap: 8 }}>
-          <H3 style={{ margin: 0 }}>3.2 {est} – Measurements</H3>
+          <H3 style={{ margin: 0 }}>{est} – Measurements</H3>
           <Block className="row" style={{ gap: 8, alignItems: 'flex-end' }}>
             <Lbl className="f" style={{ flex: '1 1 190px', maxWidth: '100%' }}>Find in measurements<Inp type="search" value={find} onChange={(e) => setFind(e.target.value)} placeholder="item, code, description…" /></Lbl>
             {!ro && <Btn className="btn sm" onClick={() => { if (window.confirm('Remove all ' + all.length + ' lines of ' + est + '?')) upd((d) => { d.lines = d.lines.filter((l) => !mine(l)); }); }}>Clear all lines</Btn>}
@@ -318,7 +318,7 @@ export default function DetailedEstimate({ p, upd, ro }) {
           </TBody>
         </Tbl></div>
       </Section>
-      {!ro && <AddItems p={p} upd={upd} est={est} heading="3.3 Add items from SoR & Master Data" />}
+      {!ro && <AddItems p={p} upd={upd} est={est} heading="Add items from SoR & Master Data" />}
     </section>
   );
 }
