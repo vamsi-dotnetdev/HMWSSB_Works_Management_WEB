@@ -202,17 +202,45 @@ function RateReview({ p }) {
 
 function ActionPanel({ p, g }) {
   const { S, update, toast, setModal } = useStore();
-  const cur = p.step; const who = stepRole(p, cur);
+  const cur = p.step;
+  const who = stepRole(p, cur);
+  const isCurrentOfficer = S.role === who;
   const ck = cur === 0 ? checks(p) : null; // re-submission runs the same checks as the first submission
-  const can = (who !== 'TO' || S.role === 'TO') && !p.rejected && cur < 15 && (cur > 0 || p.returned || p.withdrawn) && (S.demo || S.role === who) && (!ck || ck.ok);
-  const wd = canWithdraw(p, S.role);
+  const [rem, setRem] = useState(cur === 0 ? 'Corrections made as advised. Re-submitted.' : 'Checked and found in order. Recommended.');
+  const [f, setF] = useState({});
+
+  // Only the role assigned to the current workflow stage can see its action form.
+  // Do not use S.demo here: demo mode must never bypass role-based approval.
+  const can = isCurrentOfficer && !p.rejected && cur < 15 &&
+    (cur > 0 || p.returned || p.withdrawn) && (!ck || ck.ok);
+  const wd = isCurrentOfficer && canWithdraw(p, S.role);
+
+  // Other roles see a simple status message, not another department's fields/buttons.
+  if (!isCurrentOfficer) {
+    const previousStep = cur > 0 ? cur - 1 : -1;
+    const previousActionByThisRole = previousStep >= 0 &&
+      (p.hist || []).some((entry) => entry.s === previousStep && entry.by === S.role);
+    const completedLabel = previousStep >= 0 ? stepLabel(p, previousStep, g.total) : 'previous stage';
+    return (
+      <Block className="card">
+        <H2>Approval status</H2>
+        <Block className="note ok">
+          {previousActionByThisRole
+            ? `Your ${S.role} stage (${completedLabel}) has been completed successfully.`
+            : `This proposal is not currently pending with your role (${S.role}).`}
+        </Block>
+        <Block className="note i" style={{ marginTop: 8 }}>
+          <b>Waiting for next approval:</b> {stepLabel(p, cur, g.total)} ({who}).
+          <br />No approval, return or rejection action is available in this login at this stage.
+        </Block>
+      </Block>
+    );
+  }
   const withdraw = () => {
     update((s) => { const x = s.proposals.find((y) => y.id === p.id); x.hist.push({ s: 0, by: 'Manager', act: 'Withdrawn for correction', at: now(), rem: rem || 'Withdrawn by the Manager before review', dsc: true }); x.step = 0; x.withdrawn = true; x.returned = false; s.estOpen = p.id; s.estStep = 2; });
     toast(p.id + ' withdrawn – open for correction in the estimate');
   };
   const openEst = (st) => update((s) => { s.estOpen = p.id; s.estStep = st == null ? 2 : st; });
-  const [rem, setRem] = useState(cur === 0 ? 'Corrections made as advised. Re-submitted.' : 'Checked and found in order. Recommended.');
-  const [f, setF] = useState({});
   const updP = (fn) => update((s) => fn(s.proposals.find((x) => x.id === p.id)));
 
   const act = (kind) => {
@@ -259,11 +287,8 @@ function ActionPanel({ p, g }) {
   return (
     <Block className="card">
       <H2>{who === 'TO' ? 'TO review' : STEPS[cur].t}</H2>
-      <P className="small">Pending with <b>{who}</b>. {S.role === who ? 'You hold this step.' : `You are logged in as ${S.role}.`}{' '}
+      <P className="small">Pending with <b>{who}</b>. You are logged in as {S.role}; this stage is assigned to your role.
       </P>
-      <details className="small"><summary>Demo options</summary>
-        <label><Inp type="checkbox" id="demoAll" checked={S.demo} onChange={(e) => { const v = e.target.checked; update((s) => { s.demo = v; }); }} /> Prototype: simulate approval actions</label>
-      </details>
       {who === 'TO' && S.role === 'TO' && !p.rejected && <RateReview p={p} />}
       <StepForm p={p} g={g} s={cur} f={f} setF={setF} setModal={setModal} updP={updP} />
       <Lbl className="f" style={{ marginTop: 10 }}>Remarks<TextArea id="wfRem" rows={2} value={rem} onChange={(e) => setRem(e.target.value)} /></Lbl>
@@ -275,7 +300,7 @@ function ActionPanel({ p, g }) {
       </Block>
       {ck && !ck.ok && <Block className="note bad" style={{ marginTop: 8 }}>Re-submission is blocked until: {ck.list.filter((x) => !x[0]).map((x) => x[2]).join('; ')}.</Block>}
       {cur === 1 && who === 'DGM' && S.role === 'Manager' && !wd && <P className="small" style={{ marginTop: 8, marginBottom: 0 }}>Withdrawal is possible only until the DGM acts on the proposal.</P>}
-      {cur === 0 && <P className="small" style={{ marginTop: 8, marginBottom: 0 }}>The proposal is with the Manager (correct it with “Correct the estimate”, then re-submit). Return for correction and Reject are available to the reviewing officers from the DGM level onwards.</P>}
+      {cur === 0 && <P className="small" style={{ marginTop: 8, marginBottom: 0 }}>The Manager can correct and re-submit a returned estimate. After submission, the proposal moves to the DGM stage and the Manager sees the waiting status only.</P>}
     </Block>
   );
 }

@@ -56,14 +56,25 @@ export function WorkBar({ title, sub }) {
   );
 }
 
-// Generic approval chain: shows each step, who holds it, history, and the action buttons
+// Generic approval chain: keeps the complete old-style UI visible for every role.
+// Only the role assigned to the current stage can use the controls.
 export function Chain({ name, state, onAct, blocks = [], doneText, verb }) {
   const { S } = useStore();
   const chain = CHAINS[name];
   const [rem, setRem] = useState('');
   const st = state.step;
   const done = st >= chain.length;
-  const allowed = canAct(S, chain, st);
+  const currentRoles = done ? [] : chainRoles(chain, st);
+
+  // Enforce the current stage's role even if canAct permits demo-mode actions.
+  const roleAllowed = !done && currentRoles.includes(S.role);
+  const allowed = roleAllowed && canAct(S, chain, st) && blocks.length === 0;
+
+  // Find the most recent completed action by this role in this approval chain.
+  const lastActionByRole = [...(state.hist || [])].reverse().find((x) => x.by === S.role);
+  const roleCompletedEarlier = !!lastActionByRole && lastActionByRole.s < st;
+  const waitingFor = currentRoles.length ? currentRoles.join(' / ') : '';
+
   return (
     <div>
       <ol className="tl">
@@ -79,13 +90,24 @@ export function Chain({ name, state, onAct, blocks = [], doneText, verb }) {
           );
         })}
       </ol>
+
       {done ? <Block className="note ok">{doneText || 'Completed.'}</Block> : (
         <Block className="card w" style={{ marginTop: 6 }}>
-          <P className="small" style={{ marginTop: 0 }}>Pending with <b>{chainRoles(chain, st).join(' / ')}</b>{S.demo ? ' · prototype: any role may act' : ''}</P>
+          <P className="small" style={{ marginTop: 0 }}>Pending with <b>{waitingFor}</b></P>
+
+          {!roleAllowed && (
+            <Block className="note i" style={{ marginBottom: 10 }}>
+              {roleCompletedEarlier
+                ? <>Your <b>{S.role}</b> stage has been completed successfully. Waiting for the next approval: <b>{waitingFor}</b>.</>
+                : <>This stage is currently assigned to <b>{waitingFor}</b>. Your role (<b>{S.role}</b>) cannot approve or return it at this stage. The controls below are available in read-only mode.</>}
+            </Block>
+          )}
+
           {blocks.length > 0 && <Block className="note bad">{blocks.map((b, i) => <div key={i}>• {b}</div>)}</Block>}
-          <Lbl className="f">Remarks<TextArea rows={2} value={rem} onChange={(e) => setRem(e.target.value)} placeholder="Remarks recorded with the digital signature" /></Lbl>
+
+          <Lbl className="f">Remarks<TextArea rows={2} value={rem} disabled={!allowed} onChange={(e) => setRem(e.target.value)} placeholder="Remarks recorded with the digital signature" /></Lbl>
           <Block className="row" style={{ marginTop: 10 }}>
-            <Btn className="btn g" data-act="chain-approve" disabled={!allowed || blocks.length > 0} onClick={() => { onAct('approve', rem || chain[st][1]); setRem(''); }}>{st === 0 ? (verb || 'Submit') : 'Approve'} &amp; sign</Btn>
+            <Btn className="btn g" data-act="chain-approve" disabled={!allowed} onClick={() => { onAct('approve', rem || chain[st][1]); setRem(''); }}>{st === 0 ? (verb || 'Submit') : 'Approve'} &amp; sign</Btn>
             {st > 0 && <Btn className="btn" disabled={!allowed} onClick={() => { onAct('return', rem || 'Returned for correction'); setRem(''); }}>Return</Btn>}
           </Block>
         </Block>
