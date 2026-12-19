@@ -22,6 +22,7 @@ import { checks, statusOf } from '../../lib/workflow.js';
 import { newDraft } from '../../lib/seed.js';
 import { Block, Btn, H1, Lbl, P } from '../../components/ui/index.jsx';
 
+
 const STEP_COMPONENTS = [WorkDetails, WorkReport, DetailedEstimate, AbstractStep, GeneralAbstract, SeigniorageStep, GisLocation, DocumentsSubmit];
 
 // Steps whose whole content is locked in read-only mode (the detailed estimate locks its own editing parts)
@@ -85,16 +86,54 @@ export default function Estimate({ go }) {
     <>
       <div className="ph">
         <div><H1>{opened ? <><span>Proposal Estimate</span>{' – ' + opened.id}</> : 'New Proposal Estimate'}</H1><P className="sub">{p.sor && p.month ? `Prepared on SoR ${p.sor} and monthly rates of ${p.month}. Rates are fetched from the masters and cannot be typed in.` : 'Choose the SoR year, price date and monthly rates in Work details. Rates are fetched from the masters and cannot be typed in.'}{p.pd ? <> <span>{'Price date ' + p.pd + '.'}</span></> : null}</P></div>
-        <Block className="row" style={{ alignItems: 'end' }}>
+        <Block className="row" style={{ alignItems: 'flex-end', flexWrap: 'wrap', gap: 8, maxWidth: '100%' }}>
           {!opened && <Lbl className="f" style={{ minWidth: 240 }}>Start from an existing proposal
-            <Select id="copyFrom" value="" onChange={(v) => { if (!v) return; update((s) => { const src = s.proposals.find((x) => x.id === v); const keep = ['name', 'head', 'type', 'proposalType', 'workReport', 'region', 'zone', 'circle', 'division', 'sub', 'section', 'mcc', 'just', 'sor', 'month', 'lines', 'ls', 'round', 'lead']; keep.forEach((k) => { if (src[k] !== undefined) s.draft[k] = structuredClone(src[k]); }); s.draft.name = 'Copy of ' + src.name; s.draft.leadSigned = false; s.draft.gis = { pts: [], assets: [] }; s.draft.reached = 0; s.estStep = 0; }); }} options={[['', 'Choose a proposal to copy…'], ...S.proposals.filter((x) => !x.sample).map((x) => [x.id, x.id + ' – ' + x.name.slice(0, 45)])]} />
+            <Select
+              id="copyFrom"
+              value=""
+              onChange={(id) => {
+                if (!id) return;
+
+                update((s) => {
+                  const src = s.proposals.find((proposal) => proposal.id === id);
+                  if (!src) return;
+
+                  const fields = [
+                    'name', 'head', 'type', 'workReport', 'region', 'zone', 'circle',
+                    'division', 'sub', 'section', 'mcc', 'just', 'sor', 'month',
+                    'lines', 'ls', 'round', 'lead',
+                  ];
+
+                  fields.forEach((field) => {
+                    if (src[field] !== undefined) {
+                      s.draft[field] = structuredClone(src[field]);
+                    }
+                  });
+
+                  s.draft.proposalType = src.proposalType ?? '';
+                  s.draft.name = 'Copy of ' + src.name;
+                  s.draft.leadSigned = false;
+                  s.draft.gis = { pts: [], assets: [] };
+                  s.draft.reached = 0;
+                  s.estStep = 0;
+                });
+              }}
+              options={[
+                ['', 'Choose a proposal to copy…'],
+                ...S.proposals
+                  .filter((proposal) => !proposal.sample)
+                  .map((proposal) => [
+                    proposal.id,
+                    `${proposal.id} (${proposal.proposalType || 'Unspecified'})`,
+                  ]),
+              ]}
+            />
           </Lbl>}
           {!opened && isMgr && <Btn className="btn" onClick={() => { if (!window.confirm('Clear this estimate and start a new one from the beginning?')) return; update((s) => { s.draft = newDraft(); s.draft.stat = (s.statMaster || s.draft.stat).map((x) => ({ ...x })); s.estStep = 0; }); window.scrollTo(0, 0); }}>Clear &amp; start fresh</Btn>}
-            <Btn className="btn" onClick={async () => {
+          <Btn className="btn" onClick={async () => {
             try { if (!await downloadEstimatePDF(p)) toast('PDF download unavailable'); }
             catch { toast('Could not generate the PDF'); }
           }}>Download PDF</Btn>
-          {p.head && <span className="chip">Head <b>{p.head}</b></span>}
         </Block>
       </div>
       {(opened || ro) && (

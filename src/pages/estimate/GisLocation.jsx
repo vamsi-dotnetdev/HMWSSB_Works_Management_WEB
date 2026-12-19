@@ -48,12 +48,67 @@ export default function GisLocation({ p, upd, ro }) {
   const center = centerOf(p);
   const [box, map] = useRealMap(center, 16);
  
-  const [query, setQuery] = useState('');
-  const matches = query.trim() ? Object.entries(LOCALITIES).filter(([name]) => name.toLowerCase().includes(query.trim().toLowerCase())) : [];
-  const zoomTo = (point) => {
-    if (!map || !isLL(point)) { toast('Choose a locality or enter valid latitude, longitude'); return; }
-    map.setView(point, 17, { animate: false });
-  };
+const [query, setQuery] = useState('');
+const [searchPoint, setSearchPoint] = useState(null);
+
+const searchMap = (event) => {
+  event.preventDefault();
+
+  const value = query.trim();
+
+  if (!map || !value) return;
+
+  const term = value.toLowerCase();
+  const names = Object.entries(LOCALITIES);
+
+  const locality =
+    names.find(([name]) => name.toLowerCase() === term) ||
+    names.find(([name]) => name.toLowerCase().includes(term));
+
+  let point;
+
+  if (locality) {
+    point = locality[1];
+  } else {
+    const parts = value.split(/\s*,\s*|\s+/);
+
+    if (
+      parts.length !== 2 ||
+      !parts.every((part) =>
+        /^[+-]?(?:\d+(?:\.\d+)?|\.\d+)$/.test(part)
+      )
+    ) {
+      toast('Enter a known locality or latitude, longitude');
+      return;
+    }
+
+    point = parts.map(Number);
+  }
+
+  if (!isLL(point)) {
+    toast('Enter valid coordinates within India, latitude first');
+    return;
+  }
+
+  map.setView(point, 17, { animate: false });
+  setSearchPoint(point);
+};
+
+// Temporary marker to indicate the searched location.
+// It will not be added to the pipeline or estimate.
+
+useLayer(map, (g) => {
+  if (!searchPoint) return;
+
+  L.circleMarker(searchPoint, {
+    radius: 8,
+    color: '#111827',
+    weight: 3,
+    fillColor: '#ffffff',
+    fillOpacity: 1,
+    interactive: false,
+  }).addTo(g);
+}, [searchPoint]);
 
   const pts = (p.gis.pts || []).filter(isLL);
   const assets = (p.gis.assets || []).filter((a) => a.ll && isLL(a.ll));
@@ -194,15 +249,6 @@ export default function GisLocation({ p, upd, ro }) {
   return (
     <div className="grid gis-estimate-grid">
       <Section>
-        <form className="row" style={{ marginBottom: 8 }} onSubmit={(event) => {
-          event.preventDefault();
-          zoomTo(matches.length ? matches[0][1] : query.split(',').map(Number));
-        }}>
-          <Field label="Search GIS map"><Inp type="search" list="gis-localities" value={query}
-            onChange={(event) => setQuery(event.target.value)} placeholder="Locality or latitude, longitude" /></Field>
-          <datalist id="gis-localities">{Object.keys(LOCALITIES).map((name) => <option key={name} value={name} />)}</datalist>
-          <Btn type="submit" className="btn" disabled={!query.trim() || !map}>Find on map</Btn>
-        </form>
         {!ro && (
           <Block className="row" style={{ marginBottom: 8 }}>
             <div className="seg" role="group" aria-label="Drawing tools">
@@ -219,12 +265,143 @@ export default function GisLocation({ p, upd, ro }) {
           <label className="small"><Inp type="checkbox" checked={!!S.traffic} onChange={(e) => { const v = e.target.checked; update((s) => { s.traffic = v; }); }} /> High-traffic zones</label>
           <label className="small"><Inp type="checkbox" checked={!!S.assets} onChange={(e) => { const v = e.target.checked; update((s) => { s.assets = v; }); }} /> Existing network</label>
         </Block>
-        <div style={{ position: 'relative' }}>
-          <div ref={box} className="rmap" role="application" aria-label={'Map of ' + localityOf(p)} />
-          <div role="status" style={{ position: 'absolute', left: 60, right: 60, top: 10, zIndex: 1000, pointerEvents: 'none', textAlign: 'center' }}>
-            <span style={{ display: 'inline-block', background: '#0b3d91e6', color: '#fff', borderRadius: 8, padding: '6px 12px', fontSize: 13, boxShadow: '0 2px 8px #0004' }}>{hint}</span>
-          </div>
-        </div>
+<div
+  style={{
+    position: 'relative',
+    isolation: 'isolate',
+  }}
+>
+  {/* Existing GIS map */}
+
+  <div
+    ref={box}
+    className="rmap"
+    role="application"
+    aria-label={'Map of ' + localityOf(p)}
+  />
+
+  {/* Search bar inside the map */}
+
+  <form
+    role="search"
+    aria-label="Search GIS map"
+    onSubmit={searchMap}
+    style={{
+      position: 'absolute',
+      zIndex: 1000,
+      top: 10,
+      left: 58,
+      right: 58,
+      maxWidth: 365,
+      height: 40,
+      display: 'flex',
+      alignItems: 'center',
+      background: '#ffffff',
+      border: '1px solid #d8e0e8',
+      borderRadius: 24,
+      boxShadow: '0 2px 8px #0003',
+      padding: '0 10px',
+    }}
+  >
+    {/* Search icon */}
+
+    <button
+      type="submit"
+      title="Find on map"
+      aria-label="Find on map"
+      disabled={!query.trim() || !map}
+      style={{
+        display: 'grid',
+        placeItems: 'center',
+        flex: '0 0 28px',
+        height: 30,
+        border: 0,
+        borderRadius: 16,
+        background: 'transparent',
+        color: '#475569',
+        cursor: 'pointer',
+      }}
+    >
+      <svg
+        width="17"
+        height="17"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
+        aria-hidden="true"
+      >
+        <circle cx="10.5" cy="10.5" r="6.5" />
+        <path d="M16 16l5 5" />
+      </svg>
+    </button>
+
+    {/* Search input */}
+
+    <input
+      type="search"
+      aria-label="Locality or latitude, longitude"
+      list="gis-localities"
+      value={query}
+      onChange={(event) => {
+        setQuery(event.target.value);
+        setSearchPoint(null);
+      }}
+      placeholder="Search places or lat, long"
+      autoComplete="off"
+      style={{
+        flex: '1 1 0',
+        minWidth: 0,
+        width: '100%',
+        height: 32,
+        margin: 0,
+        padding: '0 4px',
+        border: 0,
+        borderRadius: 16,
+        background: 'transparent',
+        fontSize: 13,
+      }}
+    />
+
+    {/* Locality suggestions */}
+
+    <datalist id="gis-localities">
+      {Object.keys(LOCALITIES).map((name) => (
+        <option key={name} value={name} />
+      ))}
+    </datalist>
+  </form>
+
+  {/* Drawing instruction message */}
+
+  <div
+    role="status"
+    style={{
+      position: 'absolute',
+      left: 58,
+      right: 58,
+      top: 60,
+      zIndex: 999,
+      pointerEvents: 'none',
+      textAlign: 'center',
+    }}
+  >
+    <span
+      style={{
+        display: 'inline-block',
+        background: '#0b3d91e6',
+        color: '#ffffff',
+        borderRadius: 8,
+        padding: '6px 12px',
+        fontSize: 13,
+        boxShadow: '0 2px 8px #0004',
+      }}
+    >
+      {hint}
+    </span>
+  </div>
+</div>
         <P className="small">Real map of {localityOf(p)}, Hyderabad (OpenStreetMap / satellite – switch at top right; needs internet). Hotspots, traffic zones and existing network are sample layers; in the system they come from the HMWSSB GIS, and CDC records feasibility on the same layer.</P>
       </Section>
       <Section className="card">
