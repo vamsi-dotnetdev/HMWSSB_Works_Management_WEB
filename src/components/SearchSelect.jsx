@@ -20,7 +20,7 @@ export function normOptions(options) {
   });
 }
  
-export default function SearchSelect({ value, onChange, options, id, className, style, disabled, placeholder, ...rest }) {
+export default function SearchSelect({ value, onChange, options, id, className, style, disabled, placeholder, showAllOnOpen = true, ...rest }) {
   const opts = useMemo(() => normOptions(options), [options]);
   const val = value == null ? '' : String(value);
   const cur = opts.find((o) => o.v === val);
@@ -38,17 +38,29 @@ export default function SearchSelect({ value, onChange, options, id, className, 
   const list = useRef(null);
   const lid = useId().replace(/:/g, '') + '-lb';
  
-  const needle = q.trim().toLowerCase();
-  const matches = useMemo(() => {
-    if (!needle) return [];
-    return opts.filter((o) => {
-      if (o.t.toLowerCase().includes(needle) || (o.v && o.v.toLowerCase().includes(needle))) return true;
-      const tt = trUI(o.t);
-      return !!tt && tt.toLowerCase().includes(needle);
-    });
-  }, [opts, needle]);
-  const open = focus && !disabled && (!!needle || hint);
-  const showList = open && !!needle;
+const needle = q.trim().toLowerCase();
+
+const matches = useMemo(() => {
+  return opts.filter((o) => {
+    // Exclude Choose placeholder
+    if (o.v === '' && /^choose/i.test(o.t)) {
+      return false;
+    }
+
+    // Display all options when search is empty
+    if (!needle) return true;
+
+    // Filter options while typing
+    return (
+      o.t.toLowerCase().includes(needle) ||
+      o.v.toLowerCase().includes(needle)
+    );
+  });
+}, [opts, needle]);
+
+const open = focus && !disabled && (!!needle || hint);
+
+const showList = open;
  
   // place the list under the box (or above it when there is no room below); it floats over everything
   const place = () => {
@@ -60,7 +72,7 @@ export default function SearchSelect({ value, onChange, options, id, className, 
     const vw = document.documentElement.clientWidth;
     const width = Math.min(Math.max(r.width, 280), vw - 16);
     const left = Math.max(8, Math.min(r.left, vw - width - 8));
-    setPos({ left, width, top: up ? null : r.bottom + 4, bottom: up ? window.innerHeight - r.top + 4 : null, maxH: Math.max(140, Math.min(320, (up ? r.top : below) - 12)) });
+    setPos({ left, width, top: up ? null : r.bottom + 4, bottom: up ? window.innerHeight - r.top + 4 : null, maxH: Math.max(140, Math.min( showAllOnOpen ? 480 : 320, (up ? r.top : below) - 12)) });
   };
   useLayoutEffect(() => { if (open) place(); }, [open, needle]);
   useEffect(() => {
@@ -115,7 +127,8 @@ export default function SearchSelect({ value, onChange, options, id, className, 
         title={open ? undefined : shown}
         disabled={disabled}
         onChange={(e) => setQ(e.target.value)}
-        onFocus={() => { setFocus(true); setHint(true); }}
+        onFocus={() => { setFocus(true); setHint(true); setActive(0); }}
+        onClick={() => { if (!open) { setActive(0); setHint(true); } }}
         onBlur={() => { setFocus(false); setHint(false); setQ(''); }}
         onKeyDown={onKey}
         {...rest}
@@ -128,27 +141,27 @@ export default function SearchSelect({ value, onChange, options, id, className, 
           style={{ left: pos.left, width: pos.width, top: pos.top ?? undefined, bottom: pos.bottom ?? undefined, maxHeight: pos.maxH }}
           onMouseDown={(e) => e.preventDefault()}
         >
-          {!needle
+          {!needle && !showAllOnOpen
             ? <Box className="cb-hint">{'Type to search · ' + opts.filter((o) => o.v !== '').length + ' options'}</Box>
             : (
               <List dense disablePadding id={lid} role="listbox" ref={list} className="cb-list">
-                {shownList.map((o, i) => (
-                  <ListItemButton
-                    component="li"
-                    selected={i === active}
-                    key={o.v + '|' + i}
-                    id={lid + '-' + i}
-                    data-i={i}
-                    role="option"
-                    aria-selected={o.v === val}
-                    className={(i === active ? 'act ' : '') + (o.v === val ? 'sel' : '')}
-                    onMouseEnter={() => setActive(i)}
-                    onClick={() => pick(o)}
-                  >{o.t}</ListItemButton>
-                ))}
-                {!matches.length && <Box component="li" className="cb-none" aria-disabled="true">No matches</Box>}
-                {matches.length > MAX_SHOWN && <Box component="li" className="cb-none" aria-disabled="true">{'Showing ' + MAX_SHOWN + ' of ' + matches.length + ' – type more to narrow'}</Box>}
-              </List>
+  {shownList.map((o, i) => (
+    <ListItemButton
+      component="li"
+      selected={i === active}
+      key={o.v + '|' + i}
+      id={lid + '-' + i}
+      data-i={i}
+      role="option"
+      aria-selected={o.v === val}
+      className={(i === active ? 'act ' : '') + (o.v === val ? 'sel' : '')}
+      onMouseEnter={() => setActive(i)}
+      onClick={() => pick(o)}
+    >{o.t}</ListItemButton>
+  ))}
+  {!matches.length && <Box component="li" className="cb-none" aria-disabled="true">No matches found</Box>}
+  {matches.length > MAX_SHOWN && <Box component="li" className="cb-none" aria-disabled="true">Showing {MAX_SHOWN} of {matches.length} options. Type to narrow your search.</Box>}
+</List>
             )}
         </Paper>,
         document.body,

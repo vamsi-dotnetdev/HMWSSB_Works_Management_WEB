@@ -17,7 +17,7 @@ export default function WorkDetails({ p, upd }) {
           <Field label="Proposal Type" req><Select value={p.proposalType || ''} onChange={set('proposalType')} options={[[ '', 'Choose…'], ...PROPOSAL_TYPES]} /></Field>
           <Field label="Name of work" req><TextArea rows={2} {...txt('name')} /></Field>
           <div className="grid g2">
-            <Field label="Head of works" req><Select value={p.head} onChange={set('head')} options={[['', 'Choose…'], ...HEADS]} /></Field>
+            <Field label="Head of works" req><Select search showAllOnOpen value={p.head} onChange={set('head')} options={[['', 'Choose…'], ...HEADS]} /></Field>
             <Field label="Type of work" req><Select value={p.type} onChange={set('type')} options={[['', 'Choose…'], 'New', 'Replacement', 'Repair / maintenance', 'Augmentation']} /></Field>
           </div>
           <Field label="MCC / Non-MCC complaint reference" req><Inp type="text" {...txt('mcc')} /></Field>
