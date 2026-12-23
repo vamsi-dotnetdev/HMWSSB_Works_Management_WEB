@@ -182,7 +182,7 @@ function Bell({ go }) {
   );
 }
 export function Header({ onBurger, go }) {
-  const { S, update, toast } = useStore();
+  const { S, update, toast, logout, saving } = useStore();
   const [q, setQ] = useState('');
   const role = ROLES.find((r) => r[0] === S.role);
   const mod = moduleById(S.module);
@@ -225,13 +225,13 @@ export function Header({ onBurger, go }) {
           <Box className="who">
             {/* role is fixed for the session – to use another role, log out and log in again */}
             <b className="rname" id="role">{role ? role[1] : S.role}</b>
-            <small>{S.session ? S.session.user : role[2]}</small>
+            <small>{S.session ? S.session.user : role[2]}{saving ? ' · saving…' : ''}</small>
           </Box>
           <Avatar className="ava">{S.role[0]}</Avatar>
         </Box>
         <Bell go={go} />
         <Button className="hbtn pw" onClick={openChangePassword}>Change password</Button>
-        <Button className="hbtn lo" onClick={() => { update((s) => { s.session = null; }); window.location.hash = 'dashboard'; toast('You have been logged out'); }}>Logout</Button>
+        <Button className="hbtn lo" onClick={async () => { await logout(); toast('You have been logged out'); }}>Logout</Button>
       </Toolbar>
     </AppBar>
   );

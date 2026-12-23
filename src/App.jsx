@@ -6,6 +6,7 @@ import { Toast } from './components/common.jsx';
 import { Box } from '@mui/material';
 import DocModal from './components/DocModal.jsx';
 import { useStore } from './state/store.jsx';
+import { useAuth } from './context/AuthContext.jsx';
 import Dashboard from './pages/dashboard/Dashboard.jsx';
 import Proposals from './pages/proposals/Proposals.jsx';
 import Estimate from './pages/estimate/Estimate.jsx';
@@ -64,11 +65,33 @@ function HiddenScreen({ view, go }) {
 
 const currentView = () => { const v = (window.location.hash || '#dashboard').slice(1); return PAGES[v] ? v : 'dashboard'; };
 
+// Shown after login while the works data is loading from the API, or when loading failed
+function LoadingScreen() {
+  const { loadErr, reload, logout } = useStore();
+  return (
+    <Box style={{ minHeight: '100vh', display: 'grid', placeItems: 'center', padding: 20 }}>
+      <Block className="card" style={{ maxWidth: 520, width: '100%', textAlign: 'center' }}>
+        <H1>HMWSSB Works Management</H1>
+        {loadErr ? (
+          <>
+            <P className="note bad" role="alert">{loadErr}</P>
+            <Block className="row" style={{ justifyContent: 'center', gap: 8 }}>
+              <Btn className="btn p" onClick={reload}>Try again</Btn>
+              <Btn className="btn" onClick={logout}>Logout</Btn>
+            </Block>
+          </>
+        ) : <P>Loading works data…</P>}
+      </Block>
+    </Box>
+  );
+}
+
 export default function App() {
   const { S, update, toast, toastMsg } = useStore();
+  const auth = useAuth();
   const [view, setView] = useState(currentView);
   const [min, setMin] = useState(false);
-  useTranslator(S.lang); // whole site in the chosen language (EN / Telugu / Urdu)
+  useTranslator(S ? S.lang : 'en'); // whole site in the chosen language (EN / Telugu / Urdu)
 
   // hide the sidebar after opening a page (menu item, KPI card, button); the ☰ button shows it again.
   // Only on laptop / desktop – on phones the menu is a scrolling row and stays visible.
@@ -81,8 +104,13 @@ export default function App() {
   }, []);
 
   // after login the sidebar starts open (runs after the login's own page change)
-  const loggedIn = !!S.session;
+  const loggedIn = !!(S && S.session);
   useEffect(() => { if (loggedIn) { const t = setTimeout(() => setMin(false), 50); return () => clearTimeout(t); } return undefined; }, [loggedIn]);
+
+  // Not logged in -> show only the login page
+  if (!auth.isLoggedIn) return <><Login /><Toast msg={toastMsg} /></>;
+  // Logged in, works data still loading from the API
+  if (!S) return <><LoadingScreen /><Toast msg={toastMsg} /></>;
 
   // open a screen from a button, card, row or notification. A screen of another module is opened only by
   // switching to that module first (with a message), so a hidden screen is never shown.
@@ -93,9 +121,6 @@ export default function App() {
   };
   const allowed = canOpen(S.module, view);
   const Page = PAGES[view];
-
-  // Not logged in -> show only the login page
-  if (!S.session) return <><Login /><Toast msg={toastMsg} /></>;
 
   return (
     <>

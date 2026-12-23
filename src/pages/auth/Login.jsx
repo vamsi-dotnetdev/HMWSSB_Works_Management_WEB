@@ -1,13 +1,10 @@
-// Demo login page: User ID + Password + Role.
-// No real authentication: any user ID and password are accepted.
-// The user picks a role from the hierarchy. If the user ID is in the user master, its role is pre-selected.
-// In production this form would call the backend login API.
+// Login page: User ID + Password + Role, checked by the API (api/Authentication/Login).
+// The API checks the password, and that this user ID really has the selected role in the database.
 
 import React, { useState } from 'react';
 import hmLogo from '../../assets/hmwssb-logo-full-white.png';
 import scenery from '../../assets/login-scenery.jpg';
-import { useStore } from '../../state/store.jsx';
-import { USERS } from '../../lib/masters.js';
+import { useAuth } from '../../context/AuthContext.jsx';
 import { ROLES, OFFICER_COUNT } from '../../lib/constants.js';
 import '../../styles/login.css';
 import { Btn, H1, H2, Inp, NativeSel, P, Section } from '../../components/ui/index.jsx';
@@ -51,35 +48,30 @@ const FEATURES = [
 // Bottom strip – features required by the tender (security, digital signatures, audit trail)
 const BADGES = [['shield', 'Secure'], ['pen', 'Digital signatures'], ['audit', 'Complete audit trail']];
 
+// first page after login, by role
+const landing = (roleKey) => (roleKey === 'SPT' ? 'safety' : roleKey === 'Agency' ? 'embook' : 'dashboard');
+
 export default function Login() {
-  const { S, update } = useStore();
+  const { login } = useAuth();
   const [user, setUser] = useState('');
   const [pwd, setPwd] = useState('');
   const [role, setRole] = useState('');
   const [show, setShow] = useState(false);
   const [err, setErr] = useState('');
-  // multi-factor authentication for administrative access (tender 2.6 Security – MFA for admin)
-  const [mfa, setMfa] = useState(null);
-  const [otp, setOtp] = useState('');
+  const [busy, setBusy] = useState(false);
 
-  const submit = (e) => {
+  const submit = async (e) => {
     e.preventDefault();
     const id = user.trim();
     if (!id || !pwd) return setErr('Enter user ID and password.');
     if (!role) return setErr('Select your role.');
-    if (role === 'Admin' && !mfa) { setMfa({ code: String(100000 + Math.floor(Math.random() * 900000)), id }); setOtp(''); return undefined; }
-    if (role === 'Admin' && otp.trim() !== mfa.code) return setErr('Enter the 6-digit OTP sent to the registered mobile.');
-    update((s) => {
-      s.role = role;
-      s.session = { user: id, role, at: new Date().toISOString() };
-    });
-    window.location.hash = role === 'SPT' ? 'safety' : role === 'Agency' ? 'embook' : 'dashboard';
-  };
-
-  // pre-select the role when a known user ID is typed
-  const knownRole = (id) => {
-    const u = (S.users || USERS).find((x) => x.id.toLowerCase() === id.trim().toLowerCase());
-    if (u) setRole(u.role);
+    setBusy(true);
+    setErr('');
+    const r = await login(id, pwd, role);
+    setBusy(false);
+    if (!r.ok) return setErr(r.error);
+    window.location.hash = landing(role);
+    return undefined;
   };
 
   return (
@@ -119,7 +111,7 @@ export default function Login() {
 
           <label className="lg-in">
             <Ico n="user" s={24} />
-            <Inp value={user} onChange={(e) => { setUser(e.target.value); setErr(''); }} onBlur={(e) => knownRole(e.target.value)} autoComplete="username" placeholder="User ID" aria-label="User ID" />
+            <Inp value={user} onChange={(e) => { setUser(e.target.value); setErr(''); }} autoComplete="username" placeholder="User ID" aria-label="User ID" />
           </label>
 
           <label className="lg-in">
@@ -130,7 +122,7 @@ export default function Login() {
 
           <label className="lg-in">
             <Ico n="role" s={24} />
-                        <NativeSel value={role} onChange={(e) => { setRole(e.target.value); setErr(''); setMfa(null); }} aria-label="Role" className={role ? '' : 'lg-ph'}>
+            <NativeSel value={role} onChange={(e) => { setRole(e.target.value); setErr(''); }} aria-label="Role" className={role ? '' : 'lg-ph'}>
               <option value="" disabled>Select your role</option>
               <optgroup label="Officers">
                 {ROLES.slice(0, OFFICER_COUNT).map((r) => <option key={r[0]} value={r[0]}>{r[1]}</option>)}
@@ -141,19 +133,9 @@ export default function Login() {
             </NativeSel>
           </label>
 
-          {mfa && (
-            <div className="lg-mfa">
-              <P><b>Second step – administrator login</b><br />A 6-digit OTP has been sent to the registered mobile ******4321. <span className="small">Prototype: the OTP is {mfa.code}.</span></P>
-              <label className="lg-in">
-                <Ico n="lock" s={24} />
-                <Inp value={otp} onChange={(e) => { setOtp(e.target.value.replace(/\D/g, '').slice(0, 6)); setErr(''); }} inputMode="numeric" autoComplete="one-time-code" placeholder="Enter OTP" aria-label="OTP" />
-              </label>
-              <Btn type="button" className="lg-link" onClick={() => { setMfa(null); setOtp(''); }}>Back</Btn>
-            </div>
-          )}
           {err && <P className="lg-err" role="alert">{err}</P>}
 
-          <Btn className="lg-go" type="submit"><Ico n="signin" s={26} />{mfa ? 'Verify & Sign In' : 'Sign In'}</Btn>
+          <Btn className="lg-go" type="submit" disabled={busy}><Ico n="signin" s={26} />{busy ? 'Signing in…' : 'Sign In'}</Btn>
 
           <svg className="lg-cardwave" viewBox="0 0 500 90" preserveAspectRatio="none" aria-hidden="true">
             <path d="M0 40C120 0 260 70 500 20V90H0z" fill="#dcefff" />
@@ -168,4 +150,3 @@ export default function Login() {
     </div>
   );
 }
- 

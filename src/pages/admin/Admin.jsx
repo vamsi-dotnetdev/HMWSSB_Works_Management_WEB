@@ -1,13 +1,14 @@
-// Administration (demo): users, role permissions, delegation, approval time limits, statutory & penalty masters
+// Administration: users (from the database, api/User), role permissions, delegation, approval time limits, statutory & penalty masters
 
-import React, { useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { useStore } from '../../state/store.jsx';
 import { Field, Select } from '../../components/common.jsx';
 import { ROLES, STEPS, OFFICER_COUNT } from '../../lib/constants.js';
-import { USERS, FUNCTIONS, PERMS0, TIME0, PENALTIES } from '../../lib/masters.js';
+import { FUNCTIONS, PERMS0, TIME0, PENALTIES } from '../../lib/masters.js';
 import { inr, today } from '../../lib/format.js';
 import { pendingFor } from '../../lib/workflow.js';
-import { clearState } from '../../services/storageService.js';
+import { get, post, apiError } from '../../services/APIServices.js';
+import { API_ENDPOINTS } from '../../services/ServiceURLs.js';
 import { Block, Btn, H1, H2, H3, Inp, Lbl, P, TBody, THead, Tag, Tbl, Td, Th, Tr } from '../../components/ui/index.jsx';
 
 const TABS = [['users', 'Users'], ['perms', 'Roles & permissions'], ['deleg', 'Delegation'], ['time', 'Approval time limits'], ['stat', 'Statutory additions'], ['pen', 'Penalty master'], ['notif', 'Notifications (SMS / WhatsApp / email)']];
@@ -41,12 +42,34 @@ function NotifTab() {
   );
 }
 
+// Users from the database (api/User). Mapped to the shape the page used before: { id, role, place, active }.
+function useUsers(open) {
+  const [users, setUsers] = useState([]);
+  const [err, setErr] = useState('');
+  const [loading, setLoading] = useState(false);
+  const load = useCallback(async () => {
+    setLoading(true);
+    setErr('');
+    try {
+      const res = await get(API_ENDPOINTS.GETALLUSERS);
+      setUsers((res.data || []).map((u) => ({ userId: u.userId, id: u.name, role: u.roleKey, place: u.place || '', active: u.status === 'active', lastLoginAt: u.lastLoginAt })));
+    } catch (e) {
+      setErr(apiError(e, 'Could not load the users.'));
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+  useEffect(() => { if (open) load(); }, [open, load]);
+  return { users, err, loading, load };
+}
+
 export default function Admin() {
-  const { S, update, toast } = useStore();
+  const { S, update, toast, reset } = useStore();
   const [tab, setTab] = useState('users');
-  const [u, setU] = useState({ id: '', role: 'Manager', place: '' });
+  const [u, setU] = useState({ id: '', role: 'Manager', place: '', pwd: '' });
+  const [busy, setBusy] = useState(false);
   const [d, setD] = useState({ from: 'GM', to: 'CGM', fromDate: today(), toDate: '', reason: '' });
-  const users = S.users || USERS;
+  const { users, err: usersErr, loading: usersLoading, load: loadUsers } = useUsers(tab === 'users');
   const perms = S.perms || PERMS0;
   const times = S.timeLimits || TIME0;
   const stat = S.statMaster;
@@ -69,54 +92,55 @@ export default function Admin() {
     <>
       <Block className="row" style={{ justifyContent: 'space-between', alignItems: 'flex-start' }}>
         <H1>Administration</H1>
-        {/* Demo helper: wipe everything saved in this browser and start again from the sample data */}
-        <Btn className="btn sm" data-act="resetDemo" onClick={() => { if (window.confirm('Delete all proposals, estimates and changes saved in this browser and start again with the sample data?')) { clearState(); window.location.reload(); } }}>Reset demo data</Btn>
+        {/* Demo helper (Admin only): put the sample data back in the database, for every user */}
+        <Btn className="btn sm" data-act="resetDemo" disabled={busy} onClick={async () => {
+          if (!window.confirm('Delete ALL proposals, estimates and changes saved in the database (for every user) and start again with the sample data?')) return;
+          setBusy(true);
+          try { await reset(); toast('Data reset to the sample data'); } catch (e) { toast(apiError(e, 'Reset failed.')); } finally { setBusy(false); }
+        }}>Reset demo data</Btn>
       </Block>
-      <P className="sub">Users, roles and permissions, delegation of powers, approval time limits and the masters used across the application. Demo data – sign-in and single sign-on come with the backend.</P>
+      <P className="sub">Users, roles and permissions, delegation of powers, approval time limits and the masters used across the application. Users and sign-in come from the database; the other tabs are saved for all users.</P>
       <div className="tabs">{TABS.map(([k, t]) => <Btn key={k} className={tab === k ? 'on' : ''} onClick={() => setTab(k)}>{t}</Btn>)}</div>
 
       {tab === 'users' && (
         <div className="grid" style={{ gridTemplateColumns: 'minmax(0,1.6fr) minmax(0,1fr)' }}>
           <Block className="card"><H2>Users</H2>
             <div className="scroll"><Tbl><THead><Tr><Th>User ID</Th><Th>Role</Th><Th>Jurisdiction / organisation</Th><Th>Status</Th></Tr></THead>
-              <TBody>{users.map((x, i) => <Tr key={x.id} className="click" onClick={(ev) => { if (!ev.target.closest('button')) userDrill(x); }}><Td>{x.id}</Td><Td>{roleName(x.role)}</Td><Td>{x.place}</Td>
-                <Td><Btn className={'btn sm' + (x.active ? ' g' : '')} onClick={() => update((s) => { s.users = s.users || USERS.map((y) => ({ ...y })); s.users[i].active = !s.users[i].active; })}>{x.active ? 'Active' : 'Inactive'}</Btn></Td></Tr>)}</TBody></Tbl></div>
+              <TBody>{users.map((x, i) => <Tr key={x.userId} className="click" onClick={(ev) => { if (!ev.target.closest("button")) userDrill(x); }}><Td>{x.id}</Td><Td>{roleName(x.role)}</Td><Td>{x.place}</Td>
+                <Td><Btn className={'btn sm' + (x.active ? ' g' : '')} disabled={busy} onClick={async () => {
+                  setBusy(true);
+                  try { const r = await post(API_ENDPOINTS.UPDATEUSERSTATUS, { userId: x.userId, status: x.active ? 'inactive' : 'active' }); toast(r.message); await loadUsers(); }
+                  catch (e) { toast(apiError(e)); } finally { setBusy(false); }
+                }}>{x.active ? 'Active' : 'Inactive'}</Btn></Td></Tr>)}</TBody></Tbl></div>
+            {usersLoading && <P className="small">Loading users…</P>}
+            {usersErr && <P className="note bad" role="alert">{usersErr}</P>}
           </Block>
           <Block className="card"><H2>Add user</H2>
             <div className="grid">
               <Field label="User ID" req><Inp type="text" value={u.id} onChange={(e) => setU({ ...u, id: e.target.value })} placeholder="e.g. mgr.habsiguda" /></Field>
               <Field label="Role"><Select value={u.role} onChange={(v) => setU({ ...u, role: v })} options={ROLES.map((r) => [r[0], r[1]])} /></Field>
               <Field label="Jurisdiction / organisation"><Inp type="text" value={u.place} onChange={(e) => setU({ ...u, place: e.target.value })} /></Field>
+              <Field label="Password" req><Inp type="password" value={u.pwd} onChange={(e) => setU({ ...u, pwd: e.target.value })} autoComplete="new-password"/></Field>
               <Btn
                   className="btn p"
-                  disabled={!u.id.trim()}
-                  onClick={() => {
+                  disabled={!u.id.trim() || !u.pwd || busy}
+                  onClick={async () => {
                     const userId = u.id.trim();
-
-                    const alreadyExists = users.some(
-                      (existingUser) =>
-                        existingUser.id.trim().toLowerCase() === userId.toLowerCase()
-                    );
-
-                    if (alreadyExists) {
-                      toast("This User ID already exists");
+                    if (users.some((x) => x.id.toLowerCase() === userId.toLowerCase() && x.role === u.role)) {
+                      toast('This User ID already exists with this role');
                       return;
                     }
-
-                    update((s) => {
-                      s.users = [
-                        ...(s.users || USERS),
-                        {
-                          ...u,
-                          id: userId,
-                          place: u.place.trim(),
-                          active: true,
-                        },
-                      ];
-                    });
-
-                    setU({ id: "", role: "Manager", place: "" });
-                    toast("User added");
+                    setBusy(true);
+                    try {
+                      await post(API_ENDPOINTS.CREATEUSER, { name: userId, roleKey: u.role, place: u.place.trim(), password: u.pwd });
+                      setU({ id: '', role: 'Manager', place: '', pwd: '' });
+                      toast('User added');
+                      await loadUsers();
+                    } catch (e) {
+                      toast(apiError(e, 'The user could not be added.'));
+                    } finally {
+                      setBusy(false);
+                    }
                   }}
                 >
                   Add user
