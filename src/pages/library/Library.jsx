@@ -1,6 +1,3 @@
-// Technical Library: documents and tender templates uploaded by the Administrator.
-// Click a row to open it. In the system the actual PDF / Word file opens; in the demo a summary sheet opens.
-
 import React, { useEffect, useRef, useState } from 'react';
 import { useStore } from '../../state/store.jsx';
 import { downloadWord, printEl } from '../../lib/export.js';

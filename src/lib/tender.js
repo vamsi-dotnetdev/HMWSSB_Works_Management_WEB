@@ -1,7 +1,3 @@
-// Tendering & contracts (Module I, steps 11–14): helpers shared by the BOQ & Tenders, Bids & LOA,
-// Schedule A & Agreements and Agencies pages. The data itself is saved on the proposal by the
-// approval actions in pages/Workflow.jsx (x.tender, x.loa, x.agr).
-
 import { genAbs } from './estimate.js';
 import { ownProposals, lowestBid, stepRole } from './workflow.js';
 import { r2 } from './format.js';
@@ -15,8 +11,8 @@ export function tenderStage(p) {
   if (p.step === 11) return { t: 'BOQ ready – tender to be published', cls: 'warn', by: 'GM' };
   if (p.step === 12) return { t: 'Bids under evaluation', cls: 'acc', by: 'Director' };
   if (p.step === 13) return { t: (p.loa || '').startsWith('LOA') ? 'LOA issued – Schedule A pending' : 'Work Order issued – Schedule A pending', cls: 'acc', by: 'GM' };
-  if (p.step === 14) return { t: 'Agreement to be signed', cls: 'warn', by: 'Manager' };
-  return { t: 'Agreement concluded', cls: 'ok', by: '' };
+  if (p.step === 14) return { t: 'Agreement to be signed', cls: 'warn', by: stepRole(p, 14) };
+  return { t: 'Agreement concluded', cls: 'ok', by: '', };
 }
 
 // ranks bids from lowest quoted % (L1) upwards

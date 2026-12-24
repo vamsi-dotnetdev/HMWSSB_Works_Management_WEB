@@ -1,9 +1,3 @@
-// GIS location on a real map: draw the pipeline, place valves / manholes / reservoirs / pump houses,
-// push the length into the estimate.
-// Base map: OpenStreetMap / Esri satellite (needs internet). In production this is the HMWSSB GIS map service.
-// Drawing: pick a tool, click on the map to add points; drag a point to move it; right-click a point to
-// remove it; double-click (or "Finish drawing") to stop drawing. Undo (or Ctrl + Z) reverses the last map change of any kind.
- 
 import React, { useEffect, useRef, useState } from 'react';
 import { useStore } from '../../state/store.jsx';
 import { Field, Select, SizeSelect } from '../../components/common.jsx';

@@ -1,11 +1,3 @@
-// Formula builder for derived quantities (e.g. "carting = excavation − refilling", "jointing = pipe
-// length ÷ 5.5, rounded up"). A formula line keeps its terms; its quantity is recalculated after every
-// change in the estimate, in dependency order, and the result is stored in the line (l.q) so the
-// abstract, seigniorage, e-MBook and working estimate use it like any measured quantity.
-//
-//   l.f = { terms: [{ op: '+' | '-', src: '<item|variant|angle>' | '#', m: 1, d: 1 }], round: '2' | '0' | 'up' | 'down' }
-//   src '#' = a fixed number (m ÷ d).
-
 import { ITEMS, qty, lineKey, sizeTxt } from './estimate.js';
 import { r2, inr } from './format.js';
 

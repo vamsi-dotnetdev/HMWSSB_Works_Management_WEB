@@ -1,7 +1,3 @@
-// Estimate engine: quantities, size-wise rates, pipeline quick-add rules,
-// abstract, seigniorage, lead chart and General Abstract.
-// Pure functions – the same rules can later move to the backend unchanged.
-
 import RATES from '../data/rates-2025-26.json';
 import { dimsOf, DEPTH, PIPES, STAT0 } from './constants.js';
 import { r2, inr, uid } from './format.js';

@@ -1,10 +1,3 @@
-// SoR catalogue and master data (tender 2.1.1.1 / 2.1.1.4).
-// Loads the client's master workbook "Data 2025-26 July2025" (3,311 SoR entries of Public Health,
-// Building, Plumbing, Electrical and Roads & Bridges, plus material rates, labour rates, machinery
-// hire, RCC pipes and DI specials) into the same item catalogue the estimate already uses, so every
-// screen (detailed estimate, abstract, e-MBook, working estimate) works with these items unchanged.
-// In production this payload comes from the Master Data service (GET /api/master/items?edition=…).
-
 import MASTER from '../data/sor-master-2025-26.json';
 import TEMPLATES from '../data/estimate-templates-2025-26.json';
 import { ITEMS, addItem, itemList } from './estimate.js';

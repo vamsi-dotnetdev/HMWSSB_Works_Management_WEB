@@ -1,5 +1,3 @@
-// All Proposals: every proposal created by the Manager (sample data hidden), with filters by head, stage and
-// search, its status and value. Click a row to open it in Approvals & Sanctions.
 import React from 'react';
 import { useStore } from '../../state/store.jsx';
 import { Select, StatusTag, Exportable } from '../../components/common.jsx';

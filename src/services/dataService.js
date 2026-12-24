@@ -1,10 +1,3 @@
-// Data service – one list of every local JSON data file the app uses (no API, no database).
-//
-// All files are in src/data/ and were extracted from the client's own workbooks by the scripts in
-// /scripts. Pages should get master data through the lib/ helpers (lib/estimate.js, lib/catalogue.js …),
-// which read these files; this list is here so a new developer can see at a glance what data exists
-// and where it came from.
-
 export const DATA_FILES = [
   { file: 'data/sor-master-2025-26.json', what: 'Schedule of Rates 2025-26 – 3,311 items (code, description, unit, rate)', from: 'SoR 2025-26 workbook (Annexure A)', script: 'npm run extract-rates' },
   { file: 'data/rates-2025-26.json', what: 'Item rates used by estimates, lead chart rows, seigniorage rates, conveyance slabs', from: 'Data 2025-26 (July 2025) workbook' },

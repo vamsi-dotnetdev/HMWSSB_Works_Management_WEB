@@ -1,6 +1,3 @@
-// Estimate step 4 – Lead chart (Annexure C): at-site rate of each material = conveyance from the source
-// (distance bands) − 13.615% OH + basic rate + blasting + crushing + loading / unloading + 10.615% OH & CP.
-// The Manager may edit source, lead and charges (tender 2.1.1.3); every edit is logged for the DGM.
 import React from 'react';
 import { details } from '../../components/Drill.jsx';
 import { useStore } from '../../state/store.jsx';

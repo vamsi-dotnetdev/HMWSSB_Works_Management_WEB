@@ -1,5 +1,3 @@
-// Reports & Registers: budget monitoring, estimate value by head, ageing of pending approvals and the
-// AS / TS register (with LOA / WO numbers). Each report can be exported to Excel (CSV), Word or print.
 import React from 'react';
 import { useStore } from '../../state/store.jsx';
 import { HEADS } from '../../lib/constants.js';

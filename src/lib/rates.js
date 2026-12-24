@@ -1,7 +1,3 @@
-// Rate tracking for estimates (tender 2.1.1.1 "Tracking of rates", 2.1.1.4 versioning):
-// SoR edition and price date of the estimate, the rate snapshot of every line, and warnings when
-// a line's rate no longer matches the master, the edition is not loaded, or a custom rate is pending.
-
 import { ITEMS, masterRate, lineKey, sizeTxt, snapOf } from './estimate.js';
 import { MASTER, LOADED_EDITION } from './catalogue.js';
 import { inr } from './format.js';

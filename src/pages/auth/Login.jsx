@@ -1,8 +1,3 @@
-// Demo login page: User ID + Password + Role.
-// No real authentication: any user ID and password are accepted.
-// The user picks a role from the hierarchy. If the user ID is in the user master, its role is pre-selected.
-// In production this form would call the backend login API.
-
 import React, { useState } from 'react';
 import hmLogo from '../../assets/hmwssb-logo-full-white.png';
 import scenery from '../../assets/login-scenery.jpg';

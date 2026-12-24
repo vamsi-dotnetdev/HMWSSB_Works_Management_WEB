@@ -1,7 +1,3 @@
-// Agencies (contractor master): registered agencies with class, GST, PAN and registration validity.
-// Bids, LOA / Work Orders, agreements and e-MBook acceptance are linked to this master.
-// New agencies can be registered; validity can be renewed and an agency suspended.
-
 import React, { useState } from 'react';
 import { useStore } from '../../state/store.jsx';
 import { Kpi, Field, Select } from '../../components/common.jsx';

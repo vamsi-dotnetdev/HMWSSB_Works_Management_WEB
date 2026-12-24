@@ -1,7 +1,3 @@
-// Execution, billing and contract-management rules (e-MBook, checks, safety, QC, materials,
-// bills, working estimate, deviation, EOAT, price adjustment, work slip).
-// Pure functions on the proposal object – the same rules can later move to the backend.
-
 import { ITEMS, genAbs, qty, sizeTxt, seigniorage } from './estimate.js';
 import { lowestBid } from './workflow.js';
 import { r2 } from './format.js';

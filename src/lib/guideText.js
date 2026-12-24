@@ -1,7 +1,3 @@
-// Texts of the in-app walkthrough (tender 2.6 Usability – Training and Support):
-// one line for every KPI card, section and control the guide highlights.
-// Keys are matched against the start of the card label / section heading (case-insensitive).
-
 export const KPI_TEXT = [
   // Executive Dashboard
   ['pending with you', 'Items waiting for your role. Click to open them.'],

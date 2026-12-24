@@ -10,6 +10,7 @@ import { downloadWord, printEl } from '../lib/export.js';
 import { billCalc } from '../lib/execution.js';
 import { Dialog, DialogActions } from '@mui/material';
 import { Btn } from './ui/index.jsx';
+import { boqKey, pctText } from '../lib/tenderCalc.js';
 function printScheduleA(el, id) {
   if (!el) return false;
 
@@ -190,11 +191,20 @@ function Doc({ kind, p, bill }) {
     </>
   );
   const nm = <p><b>Name of work:</b> {p.name}<br /><b>Proposal ID:</b> {p.id} · SoR {p.sor} · Monthly rates {p.month}</p>;
-  const signed = (who) => <p style={{ textAlign: 'right', marginTop: 18 }}><span className="stamp">✔ Digitally signed – {who} · {now()}</span></p>;
+    // signature of the officer who signed this document, with the date of signing
+  const signStep = { abstract: 0, ga: 0, as: 9, boq: 11, loa: 12, sa: 13 }[kind];
+  const sh = signStep == null ? null : (p.hist || []).filter((h) => h.s === signStep && !/Returned|Rejected|Withdrawn/.test(h.act)).pop();
+  const signed = (who) => (
+    <div style={{ textAlign: 'right', marginTop: 18 }}>
+      {sh && sh.sig && <div><img src={sh.sig.img} alt={'Signature of ' + sh.sig.name} style={{ height: 56, maxWidth: 200 }} /><br /><b>{sh.sig.name}</b></div>}
+      <span className="stamp">✔ {sh && sh.sig ? 'Signed' : 'Digitally signed'} – {who} · {sh ? sh.at : now()}</span>
+    </div>
+  );
   const l1 = lowestBid(p);
 
   if (kind === 'abstract') return <div className="doc">{head}<h2>Abstract Estimate</h2>{nm}<ItemTable g={g} />{signed('Manager (Engg)')}</div>;
-  if (kind === 'boq') return <div className="doc">{head}<h2>Bill of Quantities</h2>{nm}<p>Generated from the technically sanctioned estimate {p.tsNo || ''}.</p><ItemTable g={g} />{signed('Tender calling authority')}</div>;
+    if (kind === 'boq') return <div className="doc">{head}<h2>Bill of Quantities</h2>{nm}<p>Generated from the technically sanctioned estimate {p.tsNo || ''}.</p><ItemTable g={g} />
+    <p className="small"><b>Key:</b> {[...boqKey(g.rows).terms, ...boqKey(g.rows).units].map(([k, v]) => k + ' = ' + v).join('; ')}.</p>{signed('Tender calling authority')}</div>;
   if (kind === 'ga') return (
     <div className="doc">{head}<h2>General Abstract</h2>{nm}
       <table><tbody>
@@ -213,7 +223,7 @@ function Doc({ kind, p, bill }) {
     </div>);
   if (kind === 'loa') return (
     <div className="doc">{head}<h2>{p.loa && p.loa.startsWith('WO') ? 'Work Order' : 'Letter of Acceptance'}</h2><p><b>{p.loa || ''}</b></p><p>To: {l1.n}</p>{nm}
-      <p>Your tender at {l1.q}% {l1.q < 0 ? 'below' : 'above'} the estimated contract value is accepted for {rs(g.part1 * (1 + l1.q / 100))}. You are requested to furnish the performance security and conclude the agreement within 7 days.</p>
+      <p>Your tender at {pctText(l1.q).replace('At par', 'par with')} the estimated contract value is accepted for {rs(g.part1 * (1 + l1.q / 100))}. You are requested to furnish the performance security and conclude the agreement within 7 days.</p>
       {signed(totalOf(p) > 1e6 ? 'Director (Engg)' : 'Tender calling authority')}
     </div>);
   if (kind === 'cc' && p.exec) {
@@ -234,7 +244,7 @@ function Doc({ kind, p, bill }) {
         {signed('Manager (Engg) · DGM (Engg)')}
       </div>);
   }
-  if (kind === 'sa') return <div className="doc">{head}<h2>Schedule A</h2>{nm}<p>Rates are BOQ rates at the accepted tender percentage of {l1.q}%.</p><ItemTable g={g} f={1 + l1.q / 100} />{signed('Tender calling authority')}</div>;
+  if (kind === 'sa') return <div className="doc">{head}<h2>Schedule A</h2>{nm}<p>Rates are BOQ rates at the accepted tender percentage: {pctText(l1.q)}.</p><ItemTable g={g} f={1 + l1.q / 100} />{signed('Tender calling authority')}</div>;
   return null;
 }
 

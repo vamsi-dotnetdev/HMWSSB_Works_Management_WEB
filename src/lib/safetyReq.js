@@ -1,6 +1,3 @@
-// Project-specific safety requirements from the SPT safety protocol (tender 2.2.1.5) and
-// safety-critical measurement items that need an SPT safety form attached (tender 2.2.1.6 (4)).
-
 import { ITEMS } from './estimate.js';
 import { scheduleA } from './execution.js';
 

@@ -1,10 +1,3 @@
-// Add item to estimate – dialog laid out like the estimate application (Frontend B), in this site's theme.
-// SoR catalogue and Master Data (tender 2.1.1.1, 2.1.1.4, 2.1.1.7):
-// ranked keyword search across 3,900+ items, source filter, recently used items, several variants
-// at once, several measurement rows per variant (bulk), row descriptions, live quantities, and a
-// measured amounts. Items not in the SoR go through an Observed Data request
-// (tender 2.1.1.5) that must be approved up to the ENC before the estimate can be submitted.
- 
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useStore } from '../../state/store.jsx';

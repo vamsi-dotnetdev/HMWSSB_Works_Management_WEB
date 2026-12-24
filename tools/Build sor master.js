@@ -1,7 +1,3 @@
-// Builds src/data/sor-master-2025-26.json from the estimate master payload (master.json of the
-// estimate application). Run from the project folder: node tools/build-sor-master.mjs <path-to-master.json>
-// Cleans the payload: drops the header row read as data in hire charges, removes entries without a
-// usable rate, renames duplicate codes, and records every fix in meta.cleaning so it can be audited.
 import fs from 'node:fs';
 
 const src = JSON.parse(fs.readFileSync(process.argv[2], 'utf8'));

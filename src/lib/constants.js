@@ -1,12 +1,5 @@
-// Reference lists used across the application.
-// In the production system most of these come from the backend (masters / configuration tables).
-
 export const HEADS = ['Budget', 'AMS', 'LOC', 'Projects', 'Transmission', 'Electrical', 'Other O&M works', 'Stores', 'SWC works (DCW)', 'SPT'];
 
-// User roles in hierarchy order, as per tender 2.1.3.1 (approval levels) and 2.2.1.1 (role logins).
-// [key, name shown in dropdowns, short description]
-// The first 8 are the officer hierarchy (Level 1 upwards); the rest are departments and outside users.
-// Officer Levels 5, 7 and 8 are not defined in the tender, so Director, ED and MD / JMD carry no level number.
 export const ROLES = [
   ['Manager', 'Manager (Level 1)', 'Officer Level 1'],
   ['DGM', 'DGM (Level 2)', 'Officer Level 2'],
@@ -74,7 +67,7 @@ export const STEPS = [
   { t: 'BOQ & Tender', r: 'GM' },
   { t: 'Tender Approval', r: 'Director' },
   { t: 'Schedule A Approval', r: 'GM' },
-  { t: 'Signed Agreement', r: 'Manager' },
+  { t: 'Signed Agreement', r: 'GM'},
 ];
 
 export const STATUS = ['Draft', 'Under review – DGM', 'Under review – GM', 'Under review – CGM', 'Under review – Director', 'Pending CDC feasibility', 'Pending budget check', 'Pending MD / Govt approval', 'Approved – FCN pending', 'AS pending', 'AS accorded – TS pending', 'TS accorded – BOQ & tender', 'Tender called', 'LOA / WO issued', 'Schedule A approved', 'Agreement concluded'];

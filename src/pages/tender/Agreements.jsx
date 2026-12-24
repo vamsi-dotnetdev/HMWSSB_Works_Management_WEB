@@ -1,7 +1,3 @@
-// Schedule A & Agreements (steps 13–14): Schedule A = BOQ rates at the accepted tender %,
-// approved by the GM; then the Manager uploads the signed agreement (no., date, completion period).
-// This page is the agreement register with completion dates, EMD / FSD and Schedule A.
-
 import React from 'react';
 import { useStore } from '../../state/store.jsx';
 import { Kpi } from '../../components/common.jsx';
@@ -9,6 +5,7 @@ import { genAbs, sizeTxt } from '../../lib/estimate.js';
 import { lowestBid } from '../../lib/workflow.js';
 import { inr, rs, amt, r2 } from '../../lib/format.js';
 import { downloadCSV } from '../../lib/export.js';
+import { pct4 } from '../../lib/tenderCalc.js';
 import { tenderWorks, tenderStage, contractValue, securities, addMonths, daysTo, stepDate, whoHolds, bidName } from '../../lib/tender.js';
 import { Block, Btn, H1, H2, Lnk, P, Section, TBody, TFoot, THead, Tag, Tbl, Td, Th, Tr } from '../../components/ui/index.jsx';
 
@@ -26,10 +23,10 @@ export default function Agreements({ go }) {
   return (
     <>
       <H1>Schedule A &amp; Agreements</H1>
-      <P className="sub">Schedule A is the BOQ at the rate the agency quoted (for example 3.1% below). The GM approves it. Then the agency signs the agreement and the Manager uploads it. After that the work goes to execution (e-MBook).</P>
+      <P className="sub">Schedule A is the BOQ at the rate the agency quoted (for example 3.1% below). The GM approves it. Then the agency signs the agreement and the GM uploads it. After that the work goes to execution (e-MBook).</P>
       <div className="kpis">
         <Kpi k="k3" icon="pen" label="Schedule A pending" value={list.filter((x) => x.step === 13).length} small="With the GM" />
-        <Kpi k="k4" icon="doc" label="Agreement to be signed" value={list.filter((x) => x.step === 14).length} small="With the Manager" />
+        <Kpi k="k4" icon="doc" label="Agreement to be signed" value={list.filter((x) => x.step === 14).length} small="With the GM"/>
         <Kpi k="k5" icon="pipe" label="Agreements concluded" value={done.length} small={amt(done.reduce((s, x) => s + contractValue(x), 0)) + ' contract value'} />
         <Kpi k="k1" icon="inbox" label="Completion due in 30 days" value={done.filter((x) => { const d = daysTo(endOf(x)); return d !== null && d >= 0 && d <= 30; }).length} small="From agreement date + period" />
       </div>
@@ -70,7 +67,7 @@ function AgreementDetail({ p, S, open, setModal, go }) {
   const sec = securities(p);
   const holder = whoHolds(p);
   const saCSV = () => downloadCSV([
-    ['Schedule A'], ['Name of work', p.name], ['Agency', l1.n], ['Accepted tender %', l1.q], [],
+    ['Schedule A'], ['Name of work', p.name], ['Agency', l1.n], ['Accepted tender %', pct4(l1.q)], [],
     ['S.No', 'SoR code', 'Description', 'Unit', 'Quantity', 'BOQ rate (Rs)', 'Agreement rate (Rs)', 'Amount (Rs)'],
     ...g.rows.map((r, i) => [i + 1, r.item, (r.it ? r.it.n : r.item) + (r.it && sizeTxt(r.it, r) ? ' – ' + sizeTxt(r.it, r) : ''), r.it ? r.it.u : '', r.q, r.rate, r2(r.rate * f), r2(r.amt * f)]),
     [], ['', '', 'Contract value', '', '', '', '', contractValue(p)],
@@ -86,7 +83,7 @@ function AgreementDetail({ p, S, open, setModal, go }) {
             <Btn className="btn sm" onClick={saCSV}>Download (Excel CSV)</Btn>
           </Block>
         </Block>
-        <P className="small" style={{ marginTop: 6 }}>{p.name} · BOQ rates × (1 {l1.q < 0 ? '−' : '+'} {Math.abs(l1.q)}%) quoted by {l1.n}{p.step > 13 ? ' · approved by the GM on ' + stepDate(p, 13) : ''}.</P>
+        <P className="small" style={{ marginTop: 6 }}>{p.name} · BOQ rates × (1 {l1.q < 0 ? '−' : '+'} {Math.abs(pct4(l1.q))}%) quoted by {l1.n}{p.step > 13 ? ' · approved by the GM on ' + stepDate(p, 13) : ''}.</P>
         <div className="scroll"><Tbl>
           <THead><Tr><Th>#</Th><Th>Description</Th><Th>Unit</Th><Th className="n">Quantity</Th><Th className="n">BOQ rate (₹)</Th><Th className="n">Agreement rate (₹)</Th><Th className="n">Amount (₹)</Th></Tr></THead>
           <TBody>{g.rows.map((r, i) => (

@@ -1,73 +1,16 @@
-// Approvals & Sanctions.
-// Includes approval trail, rate review, estimate revisions,
-// proposal change history and existing tendering functionality.
-// Removed the old DGM lead chart section.
-
 import React, { useState } from 'react';
-
 import { useStore } from '../../state/store.jsx';
 import { Field, Select } from '../../components/common.jsx';
 import { STEPS, TEMPLATES } from '../../lib/constants.js';
-
-import {
-  genAbs,
-  gisLen,
-  totalOf,
-  ITEMS,
-  lineKey,
-  rateOf,
-  sizeTxt,
-  snapOf,
-} from '../../lib/estimate.js';
-
-import {
-  stepRole,
-  statusOf,
-  pendingFor,
-  ownProposals,
-  stepVerb,
-  stepLabel,
-  tplFor,
-  lowestBid,
-  checks,
-  canWithdraw,
-} from '../../lib/workflow.js';
-
-import {
-  inr,
-  rs,
-  amt,
-  now,
-  today,
-} from '../../lib/format.js';
-
-import {
-  snapshotOf,
-  compareRevisions,
-} from '../../lib/revisions.js';
-
-import {
-  Block,
-  Btn,
-  H1,
-  H2,
-  H3,
-  Inp,
-  Lbl,
-  Lnk,
-  P,
-  Section,
-  TBody,
-  THead,
-  Tag,
-  Tbl,
-  Td,
-  TextArea,
-  Th,
-  Tr,
-} from '../../components/ui/index.jsx';
-
-
+import { genAbs, gisLen, totalOf, ITEMS, lineKey,rateOf, sizeTxt, snapOf,} from '../../lib/estimate.js';
+import { stepRole, statusOf, pendingFor, ownProposals, stepVerb, stepLabel, tplFor, lowestBid, checks, canWithdraw,} from '../../lib/workflow.js';
+import { inr, rs, amt, now, today,} from '../../lib/format.js';
+import { pct4, pctText } from '../../lib/tenderCalc.js';
+import ApprovalHistory from './ApprovalHistory.jsx';
+import VisibilityCertificate from './VisibilityCertificate.jsx';
+import SignBox from '../../components/SignBox.jsx';
+import { snapshotOf, compareRevisions,} from '../../lib/revisions.js';
+import { Block, Btn, H1, H2, H3, Inp, Lbl, Lnk, P, Section, TBody, THead, Tag, Tbl, Td, TextArea, Th, Tr,} from '../../components/ui/index.jsx';
 // Tender bidders.
 
 const NEW_BIDS = [
@@ -160,15 +103,18 @@ function StepForm({
 
   // CDC review.
 
-  if (s === 5) {
+   if (s === 5) {
     return (
-      <Block className="note i">
-        CDC views the proposal on the GIS layer:{' '}
-        {inr(gisLen(p.gis.pts), 0)} m of pipeline
-        mapped, {p.gis.assets.length} point assets.
-        Overlaps with existing assets and repeat-repair
-        hotspots are shown on the same map.
-      </Block>
+      <>
+        <Block className="note i">
+          CDC views the proposal on the GIS layer:{' '}
+          {inr(gisLen(p.gis.pts), 0)} m of pipeline
+          mapped, {p.gis.assets.length} point assets.
+          Overlaps with existing assets and repeat-repair
+          hotspots are shown on the same map.
+        </Block>
+        <VisibilityCertificate p={p} />
+      </>
     );
   }
 
@@ -434,7 +380,7 @@ function StepForm({
                     <Inp
                       type="number"
                       step="0.01"
-                      value={b.q}
+                      value={pct4(b.q)}
                       onChange={(e) =>
                         updP((x) => {
                           x.tender.bids[i].q =
@@ -464,7 +410,7 @@ function StepForm({
 
         <Block className="note i">
           Successful agency: <b>{l1.n}</b> at{' '}
-          {l1.q}% · Contract value{' '}
+          {pctText(l1.q)} · Contract value{' '}
           {rs(g.part1 * (1 + l1.q / 100))}.{' '}
 
           {g.total > 1e6
@@ -1088,6 +1034,7 @@ function ActionPanel({ p, g }) {
   const ck = cur === 0 ? checks(p) : null; // re-submission runs the same checks as the first submission
   const [rem, setRem] = useState(cur === 0 ? 'Corrections made as advised. Re-submitted.' : 'Checked and found in order. Recommended.');
   const [f, setF] = useState({});
+  const [signFor, setSignFor] = useState(''); // action waiting for the signature: approve / return / reject
 
   // Only the role assigned to the current workflow stage can see its action form.
   // Do not use S.demo here: demo mode must never bypass role-based approval.
@@ -1362,8 +1309,34 @@ function ActionPanel({ p, g }) {
     }
   };
 
+  // name of the action, shown on the button and in the signature box
+  const verb = cur === 0 ? 'Re-submit' : who === 'TO' ? 'Forward to GM' : stepVerb(cur);
+  const needCert = cur === 5 && !p.visibilityCertificate; // the CDC must upload the certificate first
+  const uid = (S.session && S.session.user) || S.role;
+
+  // runs the action and keeps the signature with its approval entry
+  const signed = (sig, keep) => {
+    const kind = signFor;
+    setSignFor('');
+    act(kind);
+    update((s) => {
+      const x = s.proposals.find((y) => y.id === p.id);
+      const h = x.hist[x.hist.length - 1];
+      if (h && h.s === cur && !h.sig) h.sig = { ...sig, user: uid };
+      if (keep) s.signs = { ...(s.signs || {}), [uid]: { img: sig.img, name: sig.name } };
+    });
+  };
+
   return (
     <Block className="card">
+      {signFor && (
+        <SignBox
+          action={signFor === 'approve' ? verb : signFor === 'return' ? 'Return for correction' : 'Reject'}
+          info={[['Proposal', p.id + ' – ' + p.name], ['Estimate value', rs(g.total)], ['Remarks', rem || '—']]}
+          role={S.role} user={uid} saved={S.signs && S.signs[uid]}
+          onCancel={() => setSignFor('')} onSign={signed}
+        />
+      )}
       <H2>{who === 'TO' ? 'TO review' : STEPS[cur].t}</H2>
       <P className="small">Pending with <b>{who}</b>. You are logged in as {S.role}; this stage is assigned to your role.
       </P>
@@ -1371,8 +1344,8 @@ function ActionPanel({ p, g }) {
       <StepForm p={p} g={g} s={cur} f={f} setF={setF} setModal={setModal} updP={updP} />
       <Lbl className="f" style={{ marginTop: 10 }}>Remarks<TextArea id="wfRem" rows={2} value={rem} onChange={(e) => setRem(e.target.value)} /></Lbl>
       <Block className="row" style={{ marginTop: 12 }}>
-        <Btn className="btn g" data-act="approve" disabled={!can} onClick={() => act('approve')}>{cur === 0 ? 'Re-submit' : who === 'TO' ? 'Forward to GM' : stepVerb(cur)} &amp; sign</Btn>
-        {cur > 0 && <><Btn className="btn" data-act="return" disabled={!can} onClick={() => act('return')}>Return for correction</Btn><Btn className="btn" data-act="reject" disabled={!can} onClick={() => act('reject')}>Reject</Btn></>}
+        <Btn className="btn g" data-act="approve" disabled={!can || needCert} title={needCert ? 'Upload the Visibility Certificate first' : undefined} onClick={() => setSignFor('approve')}>{verb} &amp; sign</Btn>
+        {cur > 0 && <><Btn className="btn" data-act="return" disabled={!can} onClick={() => setSignFor('return')}>Return for correction</Btn><Btn className="btn" data-act="reject" disabled={!can} onClick={() => setSignFor('reject')}>Reject</Btn></>}
         {wd && <Btn className="btn" data-act="withdraw" onClick={withdraw} title="Only before the DGM acts on it">Withdraw to edit</Btn>}
         <Lnk className="btn" href="#estimate" data-act="openEst" onClick={() => openEst()}>{cur === 0 && !p.rejected && S.role === 'Manager' ? 'Correct the estimate' : 'View estimate (read-only)'}</Lnk>
       </Block>
@@ -1920,13 +1893,17 @@ export default function Workflow() {
           )}
 
           {/* Estimate revision history */}
+            {p.visibilityCertificate && !(cur === 5 && S.role === 'CDC' && !p.rejected) && (
+            <VisibilityCertificate p={p} ro />
+          )}
+          <ApprovalHistory p={p} />
 
-          <Revisions key={p.id} p={p} />
+          <Revisions key={'rev-' + p.id} p={p} />
 
           {/* Officer modification history */}
 
           <ProposalChangeHistory
-            key={p.id}
+            key={'hist-' + p.id}
             proposal={p}
           />
 

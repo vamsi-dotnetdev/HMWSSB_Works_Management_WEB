@@ -1,7 +1,3 @@
-// BOQ & Tenders (step 11): works whose estimate is frozen by TS. The BOQ is generated from the
-// sanctioned estimate; the GM publishes the tender (template, notice no., e-procurement ref., dates)
-// in Approvals & Sanctions. This page is the register of all BOQs and tenders.
-
 import React from 'react';
 import { useStore } from '../../state/store.jsx';
 import { Kpi } from '../../components/common.jsx';
@@ -9,18 +5,28 @@ import { genAbs, sizeTxt } from '../../lib/estimate.js';
 import { downloadCSV } from '../../lib/export.js';
 import { inr, rs, amt } from '../../lib/format.js';
 import { tenderWorks, tenderStage, daysTo, stepDate, whoHolds } from '../../lib/tender.js';
-import { Block, Btn, H1, H2, Lnk, P, Section, TBody, TFoot, THead, Tag, Tbl, Td, Th, Tr } from '../../components/ui/index.jsx';
+import { details, linesDrill } from '../../components/Drill.jsx';
+import { boqKey } from '../../lib/tenderCalc.js';
+import { Block, Btn, H1, H2, H3, Lnk, P, Section, TBody, TFoot, THead, Tag, Tbl, Td, Th, Tr } from '../../components/ui/index.jsx';
 import { Accordion, AccordionDetails, AccordionSummary } from '@mui/material';
 
 const itemName = (r) => (r.it ? r.it.n : r.item) + (r.it && sizeTxt(r.it, r) ? ' – ' + sizeTxt(r.it, r) : '');
 
+// a value that opens its details, shown as a link
+const LinkBtn = ({ onClick, title, children }) => (
+  <button type="button" onClick={(e) => { e.stopPropagation(); onClick(); }} title={title}
+    style={{ background: 'none', border: 0, padding: 0, font: 'inherit', color: 'var(--brand)', textDecoration: 'underline', cursor: 'pointer', textAlign: 'inherit' }}>{children}</button>
+);
+
 export function boqCSV(p) {
   const g = genAbs(p);
+  const key = boqKey(g.rows);
   downloadCSV([
     ['Bill of Quantities'], ['Name of work', p.name], ['Proposal', p.id], ['AS', p.asNo || ''], ['TS', p.tsNo || ''], [],
     ['S.No', 'SoR code', 'Description', 'Unit', 'Quantity', 'Rate (Rs)', 'Amount (Rs)'],
     ...g.rows.map((r, i) => [i + 1, r.item, itemName(r), r.it ? r.it.u : '', r.q, r.rate, r.amt]),
     [], ['', '', 'Estimated contract value (Part I)', '', '', '', g.part1],
+    [], ['Key'], ...key.terms, ...key.units,
   ], 'BOQ-' + p.id.replace(/\W+/g, '-') + '.csv');
 }
 
@@ -54,7 +60,7 @@ export default function Tenders({ go }) {
               <THead><Tr><Th>Proposal</Th><Th>Name of work</Th><Th>TS no.</Th><Th className="n">BOQ items</Th><Th className="n">ECV (Part I)</Th><Th>Tender notice</Th><Th>Published</Th><Th>Bids due</Th><Th>Stage</Th></Tr></THead>
               <TBody>{list.map((x) => { const g = genAbs(x); const st = tenderStage(x); const t = x.tender || {}; const d = daysTo(t.due); return (
                 <Tr key={x.id} className={'click' + (p && p.id === x.id ? ' on' : '')} onClick={() => setSel(x.id)} style={p && p.id === x.id ? { background: '#eef5fd' } : undefined}>
-                  <Td><b>{x.id}</b></Td><Td>{x.name}</Td><Td>{x.tsNo || '—'}</Td><Td className="n">{g.rows.length}</Td><Td className="n">{rs(g.part1)}</Td>
+                  <Td><b><LinkBtn title="Open the approval page" onClick={() => open(x.id)}>{x.id}</LinkBtn></b></Td><Td>{x.name}</Td><Td>{x.tsNo || '—'}</Td><Td className="n">{g.rows.length}</Td><Td className="n">{rs(g.part1)}</Td>
                   <Td>{t.notice || '—'}{t.eproc ? <><br /><span className="small">{t.eproc}</span></> : null}</Td>
                   <Td>{t.pub || '—'}</Td>
                   <Td>{t.due || '—'}{x.step === 12 && d !== null ? <> <Tag className={'tag ' + (d < 0 ? 'ok' : d <= 7 ? 'warn' : 'mute')}>{d < 0 ? 'Closed' : d === 0 ? 'Today' : d + ' days'}</Tag></> : null}</Td>
@@ -76,8 +82,19 @@ export default function Tenders({ go }) {
 }
 
 function TenderDetail({ p, open, setModal }) {
-  const { S, update } = useStore();
+  const { S, update, setDrill } = useStore();
   const g = genAbs(p);
+  const key = boqKey(g.rows);
+  // measurements behind the quantity of a BOQ item
+  const showQty = (r) => setDrill(linesDrill(p, itemName(r),
+    p.lines.filter((l) => l.item === r.item && l.size === r.size && (l.ang || '') === (r.ang || '')),
+    `Quantity ${inr(r.q, 3)} ${r.it ? r.it.u : ''} – measurements from the sanctioned estimate`));
+  // rate and amount of a BOQ item
+  const showRate = (r) => setDrill(details('BOQ item – ' + itemName(r), [
+    ['SoR code', r.item], ['Description', itemName(r)], ['Group', r.it && r.it.g], ['Unit', r.it && r.it.u],
+    ['Rate source', r.it && r.it.src], ['SoR year / monthly rates', p.sor + ' / ' + p.month], ['Price date', p.pd],
+    ['Quantity', inr(r.q, 3)], ['Rate', '₹' + inr(r.rate)], ['Amount = quantity × rate', '₹' + inr(r.amt)],
+  ], { page: { v: 'rates', label: 'Open Rate Masters' } }));
   const t = p.tender;
   const holder = whoHolds(p);
   return (
@@ -90,14 +107,32 @@ function TenderDetail({ p, open, setModal }) {
             <Btn className="btn sm" onClick={() => boqCSV(p)}>Download BOQ (Excel CSV)</Btn>
           </Block>
         </Block>
-        <P className="small" style={{ marginTop: 6 }}>{p.name} · made from TS {p.tsNo || ''}{stepDate(p, 10) ? ' dated ' + stepDate(p, 10) : ''}. Quantities and rates are locked – any change needs a revised estimate.</P>
+        <P className="small" style={{ marginTop: 6 }}>{p.name} · made from TS {p.tsNo || ''}{stepDate(p, 10) ? ' dated ' + stepDate(p, 10) : ''}. Quantities and rates are locked – any change needs a revised estimate. Click an item for its rate, or a quantity for its measurements.</P>
         <div className="scroll"><Tbl>
           <THead><Tr><Th>#</Th><Th>Description</Th><Th>Unit</Th><Th className="n">Quantity</Th><Th className="n">Rate (₹)</Th><Th className="n">Amount (₹)</Th></Tr></THead>
           <TBody>{g.rows.map((r, i) => (
-            <Tr key={i}><Td>{i + 1}</Td><Td>{itemName(r)} <span className="small">{r.item}</span></Td><Td>{r.it ? r.it.u : ''}</Td><Td className="n">{inr(r.q, 3)}</Td><Td className="n">{inr(r.rate)}</Td><Td className="n">{inr(r.amt)}</Td></Tr>
+            <Tr key={i}>
+              <Td>{i + 1}</Td>
+              <Td><LinkBtn title="Rate and details of this item" onClick={() => showRate(r)}>{itemName(r)}</LinkBtn> <span className="small">{r.item}</span></Td>
+              <Td>{r.it ? r.it.u : ''}</Td>
+              <Td className="n"><LinkBtn title="Measurements behind this quantity" onClick={() => showQty(r)}>{inr(r.q, 3)}</LinkBtn></Td>
+              <Td className="n">{inr(r.rate)}</Td>
+              <Td className="n">{inr(r.amt)}</Td>
+            </Tr>
           ))}</TBody>
           <TFoot><Tr><Th colSpan={5}>Estimated contract value (Part I)</Th><Th className="n">{inr(g.part1)}</Th></Tr></TFoot>
         </Tbl></div>
+
+        <H3 style={{ marginTop: 14 }}>Key</H3>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 300px), 1fr))', gap: '0 28px', alignItems: 'start' }}>
+          {[key.terms, key.units].map((list, i) => (
+            <div key={i}>{list.map(([k, v]) => (
+              <div key={k} style={{ display: 'flex', gap: 12, padding: '7px 0', borderBottom: '1px solid var(--line)', fontSize: 14 }}>
+                <b style={{ flex: '0 0 72px' }}>{k}</b><span style={{ minWidth: 0 }}>{v}</span>
+              </div>
+            ))}</div>
+          ))}
+        </div>
       </Section>
 
       <Section className="card w">

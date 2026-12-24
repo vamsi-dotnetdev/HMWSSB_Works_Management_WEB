@@ -1,5 +1,3 @@
-// Rate Masters → SoR & Master Data: Schedule of Rates 2025-26 search, monthly rates, SoR versions,
-// conveyance, seigniorage, labour, machinery hire, centering, allowances, statutory additions and master tables.
 import React, { useState } from 'react';
 import { Select } from '../../components/common.jsx';
 import { useStore } from '../../state/store.jsx';

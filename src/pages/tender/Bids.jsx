@@ -1,8 +1,4 @@
-// Bids & LOA / Work Orders (step 12): bids received against each tender, comparative statement
-// (L1, L2 …), and the Letter of Acceptance (ECV above ₹10 lakh, by the Director) or Work Order
-// (by the tender calling authority). Bidders come from the agency master.
-
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useStore } from '../../state/store.jsx';
 import { Kpi, Select } from '../../components/common.jsx';
 import { lowestBid } from '../../lib/workflow.js';
@@ -10,7 +6,8 @@ import { totalOf } from '../../lib/estimate.js';
 import { inr, rs, amt } from '../../lib/format.js';
 import { downloadCSV } from '../../lib/export.js';
 import { tenderWorks, tenderStage, rankedBids, ecvOf, bidAmount, contractValue, stepDate, agenciesOf, agencyExpired, whoHolds, isAgencyBid, agencyOfBid, bidName } from '../../lib/tender.js';
-import { Block, Btn, H1, H2, Inp, Lbl, Lnk, P, Section, TBody, THead, Tag, Tbl, Td, Th, Tr } from '../../components/ui/index.jsx';
+import { pct4, pctOfAmount, pctText } from '../../lib/tenderCalc.js';
+import { Block, Btn, H1, H2, H3, Inp, Lbl, Lnk, P, Section, TBody, THead, Tag, Tbl, Td, Th, Tr } from '../../components/ui/index.jsx';
 
 export default function Bids({ go }) {
   const { S, update, toast, setModal } = useStore();
@@ -44,14 +41,14 @@ export default function Bids({ go }) {
               <TBody>{list.map((x) => { const l1 = lowestBid(x); const st = tenderStage(x); return (
                 <Tr key={x.id} className="click" onClick={() => setSel(x.id)} style={p && p.id === x.id ? { background: '#eef5fd' } : undefined}>
                   <Td><b>{x.id}</b></Td><Td>{x.name}</Td><Td>{x.tender.notice}</Td><Td className="n">{(x.tender.bids || []).length}</Td>
-                  <Td>{bidName(l1) || '—'}</Td><Td className="n">{l1.n ? l1.q + '%' : '—'}</Td><Td className="n">{rs(contractValue(x))}</Td>
+                  <Td>{bidName(l1) || '—'}</Td><Td className="n">{l1.n ? pctText(l1.q) : '—'}</Td><Td className="n">{rs(contractValue(x))}</Td>
                   <Td>{x.loa || '—'}</Td><Td>{stepDate(x, 12) || '—'}</Td><Td><Tag className={'tag ' + st.cls}>{st.t}</Tag></Td>
                 </Tr>
               ); })}</TBody>
             </Tbl></div>
             <Block className="row" style={{ justifyContent: 'flex-end', marginTop: 8 }}>
               <Btn className="btn sm" onClick={() => downloadCSV([['Proposal', 'Name of work', 'Tender notice', 'Bids', 'L1 agency', 'L1 %', 'Contract value (Rs)', 'LOA / WO no.', 'Date'],
-                ...list.map((x) => { const l1 = lowestBid(x); return [x.id, x.name, x.tender.notice, (x.tender.bids || []).length, bidName(l1), l1.q, contractValue(x), x.loa || '', stepDate(x, 12)]; })], 'loa-wo-register.csv')}>Export Excel (CSV)</Btn>
+                ...list.map((x) => { const l1 = lowestBid(x); return [x.id, x.name, x.tender.notice, (x.tender.bids || []).length, bidName(l1), pct4(l1.q), contractValue(x), x.loa || '', stepDate(x, 12)]; })], 'loa-wo-register.csv')}>Export Excel (CSV)</Btn>
             </Block>
           </Section>
           {p && <BidPanel key={p.id} p={p} S={S} update={update} toast={toast} setModal={setModal} open={open} />}
@@ -61,6 +58,20 @@ export default function Bids({ go }) {
   );
 }
 
+// Quoted % of one bidder. The value is saved when the user leaves the box, so the history
+// gets one entry for a change and not one entry for every key pressed.
+function BidPct({ bid, onSave }) {
+  const [v, setV] = useState(String(pct4(bid.q)));
+  useEffect(() => { setV(String(pct4(bid.q))); }, [bid.q]);
+  const save = () => {
+    if (v.trim() === '' || !Number.isFinite(+v) || +v <= -100) { setV(String(pct4(bid.q))); return; }
+    if (+v !== pct4(bid.q)) onSave(+v);
+  };
+  return <Inp type="number" step="0.01" value={v} onChange={(e) => setV(e.target.value)} onBlur={save} onKeyDown={(e) => { if (e.key === 'Enter') e.currentTarget.blur(); }} style={{ width: 100, textAlign: 'right' }} aria-label={'Quoted % of ' + bid.n} />;
+}
+
+const NEW_BID = { src: 'master', a: '', n: '', gst: '', ref: '', dt: '', by: 'pct', v: '' };
+
 function BidPanel({ p, S, update, toast, setModal, open }) {
   const editable = p.step === 12 && !p.rejected;
   const bids = rankedBids(p);
@@ -68,19 +79,38 @@ function BidPanel({ p, S, update, toast, setModal, open }) {
   const ecv = ecvOf(p);
   const ags = agenciesOf(S).filter((a) => a.status !== 'Suspended');
   const free = ags.filter((a) => !(p.tender.bids || []).some((b) => isAgencyBid(b, a)));
-  const [add, setAdd] = useState({ a: '', q: '' });
+  const [add, setAdd] = useState(NEW_BID);
+  const set = (k) => (v) => setAdd((x) => ({ ...x, [k]: v }));
   const holder = whoHolds(p);
   const isLoa = p.loa ? p.loa.startsWith('LOA') : totalOf(p) > 1e6; // same rule as the approval step
 
   const updBids = (fn) => update((s) => { const x = s.proposals.find((y) => y.id === p.id); fn(x.tender.bids); });
+
+  // quoted % of the new bid: typed as a %, or worked out from the quoted amount
+  const num = Number(add.v);
+  const valid = add.v !== '' && Number.isFinite(num) && (add.by === 'pct' ? num > -100 : num > 0);
+  const newQ = !valid ? 0 : add.by === 'pct' ? num : pctOfAmount(ecv, num);
+
   const addBid = () => {
-    const a = ags.find((x) => x.id === add.a);
-    if (!a) { toast('Choose an agency'); return; }
-    if (agencyExpired(a)) { toast(a.n + ' – registration expired on ' + a.valid + '. Renew it in Agencies first.'); return; }
-    if (add.q === '' || isNaN(+add.q)) { toast('Enter the quoted %'); return; }
-    updBids((b) => { b.push({ n: a.n, a: a.id, q: +add.q }); });
-    setAdd({ a: '', q: '' });
-    toast('Bid of ' + a.n + ' added');
+    let bid;
+    if (add.src === 'master') {
+      const a = ags.find((x) => x.id === add.a);
+      if (!a) { toast('Choose an agency'); return; }
+      if (agencyExpired(a)) { toast(a.n + ' – registration expired on ' + a.valid + '. Renew it in Agencies first.'); return; }
+      bid = { n: a.n, a: a.id };
+    } else {
+      const n = add.n.trim();
+      if (!n) { toast('Enter the name of the bidder'); return; }
+      const same = (x) => String(x).trim().toLowerCase() === n.toLowerCase();
+      if ((p.tender.bids || []).some((b) => same(bidName(b)))) { toast(n + ' is already in the list'); return; }
+      const known = agenciesOf(S).find((a) => same(a.n));
+      if (known) { toast(n + ' is in the agency master. Choose it from the list.'); return; }
+      bid = { n, a: '', manual: true, gst: add.gst.trim().toUpperCase() };
+    }
+    if (!valid) { toast(add.by === 'pct' ? 'Enter the quoted %' : 'Enter the quoted amount'); return; }
+    updBids((b) => { b.push({ ...bid, q: newQ, ref: add.ref.trim(), dt: add.dt }); });
+    setAdd({ ...NEW_BID, src: add.src, by: add.by });
+    toast('Bid of ' + bid.n + ' added');
   };
 
   return (
@@ -89,17 +119,23 @@ function BidPanel({ p, S, update, toast, setModal, open }) {
         <H2>Comparative statement – {p.id}</H2>
         <P className="small">{p.name} · {p.tender.notice}{p.tender.due ? ' · bids due ' + p.tender.due : ''} · ECV {rs(ecv)}. Quoted % is below (–) or above (+) the ECV.</P>
         <div className="scroll"><Tbl>
-          <THead><Tr><Th>Rank</Th><Th>Bidder</Th><Th className="n">Quoted %</Th><Th className="n">Quoted amount (₹)</Th><Th className="n">vs ECV (₹)</Th>{editable && <Th></Th>}</Tr></THead>
+          <THead><Tr><Th>Rank</Th><Th>Bidder</Th><Th>Bid ref. / date</Th><Th className="n">Quoted %</Th><Th className="n">Quoted amount (₹)</Th><Th className="n">vs ECV (₹)</Th>{editable && <Th></Th>}</Tr></THead>
           <TBody>{bids.map((b) => {
             const i = p.tender.bids.findIndex((x) => x.n === b.n);
             const ag = agencyOfBid(S, b);
             return (
               <Tr key={b.n}>
                 <Td>{b.rank === 'L1' ? <Tag className="tag ok">L1</Tag> : b.rank}</Td>
-                <Td>{bidName(b)}{ag && agencyExpired(ag) && <> <Tag className="tag warn">Registration expired</Tag></>}</Td>
+                <Td>
+                  {bidName(b)}
+                  {b.manual && <> <Tag className="tag mute">Typed entry</Tag></>}
+                  {ag && agencyExpired(ag) && <> <Tag className="tag warn">Registration expired</Tag></>}
+                  {b.gst && <><br /><span className="small">GST {b.gst}</span></>}
+                </Td>
+                <Td>{b.ref || '—'}{b.dt && <><br /><span className="small">{b.dt}</span></>}</Td>
                 <Td className="n">{editable
-                  ? <Inp type="number" step="0.01" value={b.q} onChange={(e) => updBids((x) => { x[i].q = +e.target.value; })} style={{ width: 90, textAlign: 'right' }} aria-label={'Quoted % of ' + b.n} />
-                  : b.q + '%'}</Td>
+                  ? <BidPct bid={b} onSave={(q) => updBids((x) => { x[i].q = q; })} />
+                  : pctText(b.q)}</Td>
                 <Td className="n">{inr(bidAmount(p, b.q))}</Td>
                 <Td className="n">{inr(bidAmount(p, b.q) - ecv)}</Td>
                 {editable && <Td><Btn className="btn sm" disabled={bids.length <= 1} onClick={() => updBids((x) => { x.splice(i, 1); })} title="Remove this bid">×</Btn></Td>}
@@ -107,15 +143,37 @@ function BidPanel({ p, S, update, toast, setModal, open }) {
             );
           })}</TBody>
         </Tbl></div>
+
         {editable && (
-          <Block className="row" style={{ marginTop: 10, alignItems: 'flex-end' }}>
-            <Lbl className="f" style={{ minWidth: 260 }}>Add a bid from the agency master
-              <Select value={add.a} onChange={(v) => setAdd({ ...add, a: v })} options={[['', free.length ? '— choose agency —' : 'All agencies have bid'], ...free.map((a) => [a.id, a.n + (agencyExpired(a) ? ' (expired)' : '')])]} />
-            </Lbl>
-            <Lbl className="f" style={{ width: 130 }}>Quoted %<Inp type="number" step="0.01" value={add.q} onChange={(e) => setAdd({ ...add, q: e.target.value })} /></Lbl>
-            <Btn className="btn" onClick={addBid} disabled={!free.length}>Add bid</Btn>
-            <Lnk className="small" href="#agencies">Register a new agency</Lnk>
-          </Block>
+          <div id="bidEntry" style={{ marginTop: 14, borderTop: '1px solid var(--line)', paddingTop: 12 }}>
+            <H3>Add a bid</H3>
+            <div className="grid g2">
+              <Lbl className="f">Bidder
+                <Select value={add.src} onChange={set('src')} options={[['master', 'Registered agency (from the master)'], ['manual', 'Type the bidder details']]} />
+              </Lbl>
+              {add.src === 'master' ? (
+                <Lbl className="f">Agency
+                  <Select value={add.a} onChange={set('a')} options={[['', free.length ? '— choose agency —' : 'All agencies have bid'], ...free.map((a) => [a.id, a.n + (agencyExpired(a) ? ' (expired)' : '')])]} />
+                </Lbl>
+              ) : (
+                <>
+                  <Lbl className="f">Name of the bidder *<Inp type="text" value={add.n} onChange={(e) => set('n')(e.target.value)} placeholder="e.g. M/s Sri Sai Constructions" /></Lbl>
+                  <Lbl className="f">GST no.<Inp type="text" value={add.gst} maxLength={15} onChange={(e) => set('gst')(e.target.value)} /></Lbl>
+                </>
+              )}
+              <Lbl className="f">Bid reference no.<Inp type="text" value={add.ref} onChange={(e) => set('ref')(e.target.value)} /></Lbl>
+              <Lbl className="f">Bid date<Inp type="date" value={add.dt} onChange={(e) => set('dt')(e.target.value)} /></Lbl>
+              <Lbl className="f">Quoted as
+                <Select value={add.by} onChange={(v) => setAdd((x) => ({ ...x, by: v, v: '' }))} options={[['pct', 'Percentage (– below / + above)'], ['amt', 'Amount (₹)']]} />
+              </Lbl>
+              <Lbl className="f">{add.by === 'pct' ? 'Quoted % *' : 'Quoted amount (₹) *'}<Inp type="number" step="0.01" value={add.v} onChange={(e) => set('v')(e.target.value)} aria-label="Quoted value" /></Lbl>
+            </div>
+            {valid && <P className="small" style={{ marginTop: 8 }}>{pctText(newQ)} · quoted amount {rs(bidAmount(p, newQ), 2)}</P>}
+            <Block className="row" style={{ marginTop: 8, alignItems: 'center' }}>
+              <Btn className="btn p" onClick={addBid} disabled={add.src === 'master' && !free.length}>Add bid</Btn>
+              <Lnk className="small" href="#agencies">Register a new agency</Lnk>
+            </Block>
+          </div>
         )}
         {!editable && <P className="small" style={{ marginTop: 8 }}>Bids are locked after the {isLoa ? 'LOA' : 'Work Order'} is issued.</P>}
       </Section>
@@ -124,7 +182,7 @@ function BidPanel({ p, S, update, toast, setModal, open }) {
         <H2>{p.step > 12 ? (isLoa ? 'Letter of Acceptance' : 'Work Order') : 'Result of evaluation'}</H2>
         <Tbl><TBody>
           <Tr><Th>Successful agency (L1)</Th><Td><b>{bidName(l1)}</b></Td></Tr>
-          <Tr><Th>Quoted %</Th><Td>{l1.q}%</Td></Tr>
+          <Tr><Th>Quoted %</Th><Td>{pctText(l1.q)}</Td></Tr>
           <Tr><Th>Contract value</Th><Td>{rs(contractValue(p))}</Td></Tr>
           <Tr><Th>Issued as</Th><Td>{isLoa ? 'LOA by the Director (value above ₹10 lakh)' : 'Work Order by the tender calling authority'}</Td></Tr>
           {p.loa && <Tr><Th>LOA / WO no.</Th><Td>{p.loa}</Td></Tr>}

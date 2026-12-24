@@ -1,10 +1,3 @@
-// Labour / material / machinery share of each SoR item (percent of the item rate).
-// Derived from the rate analyses in the SoR 2025-26 data workbook (July 2025):
-// sheet "PH Data" for public-health items and sheet "Buildings Data" for earthwork and concrete.
-// Area allowance (40% on labour) is counted as labour; testing and hire charges as machinery.
-// Items without an analysis in the workbook use a sample share and are marked 'sample'.
-// [labour %, material %, machinery %, source]
-
 const PH = 'PH Data';
 const BLD = 'Buildings Data';
 const SUPPLY = 'Supply rate (material)';

@@ -148,7 +148,7 @@ export default function Estimate({ go }) {
         <div className="drillable" title="Open the General Abstract" onClick={() => setStep(4)}><small>Estimate value (General Abstract)</small><b id="sbTot">{rs(g.total)}</b></div>
         <div className="drillable" title="Open the Abstract estimate" onClick={() => setStep(3)}><small>Part I – works</small><b style={{ fontSize: 17 }}>{rs(g.part1)}</b></div>
         <div><small>Approval of note by</small><b style={{ fontSize: 17 }}>{noteRoute(g.total)}</b></div>
-        <div><small>Tender template</small><b style={{ fontSize: 15 }}>{g.total <= 5e6 ? 'Up to ₹50 lakh' : 'Above ₹50 lakh'}</b></div>
+       <div><small>Tender template</small><b style={{ fontSize: 15 }}>{!g.total ? '—' : g.total <= 5e6 ? 'Up to ₹50 lakh' : 'Above ₹50 lakh'}</b></div>
         <div className="drillable" title="Open the Detailed estimate" onClick={() => setStep(2)}><small>Items</small><b style={{ fontSize: 17 }}>{p.lines.length} lines</b></div>
       </div>
       <div className="steps">

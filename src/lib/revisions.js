@@ -1,10 +1,3 @@
-// Estimate revisions (tender 2.1.3.2 / 2.1.5 item 10: traceable approval workflow with an audit trail).
-//
-// Every time the Manager submits or re-submits a proposal, a small copy ("snapshot") of the abstract
-// estimate is saved on the proposal in p.revs. When an officer returns a proposal for correction and
-// the Manager changes the estimate, the approvers can see exactly what changed between two revisions:
-// items added, items removed, and items whose quantity or rate changed.
-
 import { genAbs, sizeTxt } from './estimate.js';
 
 const rowKey = (r) => r.item + '|' + (r.size || '') + '|' + (r.ang || '');

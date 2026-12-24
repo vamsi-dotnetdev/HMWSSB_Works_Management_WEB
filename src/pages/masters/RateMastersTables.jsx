@@ -1,8 +1,3 @@
-// Searchable master-data tables (tender 2.1.1.1 / 2.1.1.4): every table of the master workbook –
-// SoR catalogue, material, labour (with zone-wise wages of SoR 2026-27), machinery hire, seigniorage,
-// area allowances, restricted-excavation extras, lead / transportation charges, pipes and specials,
-// parameters and SoR editions. Filter, page through and export each table.
-
 import React, { useMemo, useState } from 'react';
 import { MASTER } from '../../lib/catalogue.js';
 import { downloadCSV } from '../../lib/export.js';

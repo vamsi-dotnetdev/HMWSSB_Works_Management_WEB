@@ -1,6 +1,3 @@
-// GIS Map: all works of HMWSSB on one real map, coloured by stage.
-// Base map: OpenStreetMap / Esri satellite (needs internet). In production: HMWSSB GIS map service and layers.
-
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useStore } from '../../state/store.jsx';
 import { Kpi, StatusTag } from '../../components/common.jsx';

@@ -1,7 +1,3 @@
-// The three modules of the HMWSSB Works Module tender (section 2 "Various Modules").
-// The user picks one module on the Dashboard; the side menu, the Dashboard cards, the notifications and
-// the header subtitle then show only that module. Common screens are open in every module.
-
 export const MODULES = [
   {
     id: 'm1', no: 'I', name: 'Module I',

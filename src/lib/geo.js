@@ -1,8 +1,3 @@
-// Real-map helpers (latitude / longitude) for the GIS screens.
-// Locality positions are approximate, for the demo. In production the HMWSSB GIS service supplies
-// the network, assets and work locations.
-
-// Approximate centres of the localities used in the sample proposals
 export const LOCALITIES = {
   Uppal: [17.4005, 78.5600],
   Ramanthapur: [17.3959, 78.5248],

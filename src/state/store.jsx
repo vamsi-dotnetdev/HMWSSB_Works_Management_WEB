@@ -1,30 +1,11 @@
-// App-wide state: one React context.
-// update(fn) clones the state, records changes and saves it.
-// Fixed the missing closing brace in the update function.
-
-import React, {
-  createContext,
-  useCallback,
-  useContext,
-  useEffect,
-  useRef,
-  useState,
-} from 'react';
-
+import React, { createContext, useCallback, useContext, useEffect, useRef, useState,} from 'react';
 import { freshState, newDraft } from '../lib/seed.js';
 import { addItem } from '../lib/estimate.js';
 import { notifications } from '../lib/notify.js';
 import { registerRequests } from '../lib/catalogue.js';
 import { AGENCIES } from '../lib/masters.js';
-
-import {
-  loadState,
-  saveState,
-} from '../services/storageService.js';
-
-import {
-  recordProposalChanges,
-} from '../lib/proposalHistory.js';
+import { loadState, saveState,} from '../services/storageService.js';
+import { recordProposalChanges,} from '../lib/proposalHistory.js';
 
 const Ctx = createContext(null);
 

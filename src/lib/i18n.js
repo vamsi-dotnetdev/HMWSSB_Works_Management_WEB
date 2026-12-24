@@ -1,10 +1,3 @@
-// Whole-site translation (English → Telugu / Urdu).
-// The screens are written in English. When another language is chosen, this translator swaps every
-// interface text on the page (and every text that appears later) using the dictionaries in src/i18n/.
-// Data such as names of works, SoR item descriptions, IDs, amounts and dates stays as entered.
-// Numbers inside a sentence are kept: dictionary keys use '#' where a number appears.
-// Urdu switches the page to right-to-left.
-
 import { useEffect } from 'react';
 const DICTS = {};
 const NUM = /₹?\d[\d,]*(?:\.\d+)?/g;

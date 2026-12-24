@@ -1,7 +1,3 @@
-// My Pending Approvals – one queue of every proposal waiting for the logged-in officer
-// (own role + roles delegated to them), with days pending against the approval time limit,
-// returned proposals, and what this officer signed recently.
-
 import React, { useState } from 'react';
 import { useStore } from '../../state/store.jsx';
 import { Kpi, StatusTag, Exportable } from '../../components/common.jsx';

@@ -4,6 +4,8 @@ import { blocking } from './rates.js';
 import { STEPS, STATUS, STEP_VERB, DOCS } from './constants.js';
 import { totalOf, genAbs, qty, gisLen } from './estimate.js';
 
+// Signed agreement (step 15): estimates of ₹5 lakh and above are concluded by the CGM, below ₹5 lakh by the GM
+
 export function stepRole(p, s) {
   if (s === 1 && p.toReview === 'pending') return 'TO';
   if (s === 12) return totalOf(p) > 1e6 ? 'Director' : 'GM'; // LOA by Director when ECV > ₹10 lakh

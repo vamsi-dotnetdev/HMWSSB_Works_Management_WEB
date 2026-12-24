@@ -1,24 +1,3 @@
-// Material UI building blocks used by every page.
-//
-// The pages were first written with plain HTML elements and CSS classes such as
-//   <button className="btn sm a">, <span className="tag ok">, <div className="note i">, <table>, <input>.
-// Each component below takes the SAME props and class names and renders the matching Material UI
-// component, so the pages keep working exactly as before but now draw MUI controls:
-//
-//   Btn      <button className="btn …">   -> MUI Button  (p = primary, a = accent/orange, g = green, sm = small)
-//            <button> without "btn"       -> MUI ButtonBase (cards, menu rows, step tabs keep their own look)
-//   Lnk      <a>                          -> MUI Link (or a Button when it has the "btn" class)
-//   Inp      <input>                      -> MUI OutlinedInput / Checkbox / Radio / file Button
-//   TextArea <textarea>                   -> MUI OutlinedInput multiline
-//   NativeSel<select>                     -> MUI NativeSelect (keeps the real <select>, good for phones)
-//   Tbl, THead, TBody, TFoot, Tr, Th, Td  -> MUI Table, TableHead, TableBody, TableFooter, TableRow, TableCell
-//   Block    <div>/<section> with card / note / row class -> MUI Paper / Alert / Stack (else Box)
-//   Tag      <span className="tag …">     -> MUI Chip (ok = green, warn = orange, acc/bad = red, mute = grey)
-//   H1 H2 H3 P                            -> MUI Typography
-//   Lbl      <label className="f|chk">    -> MUI FormControl (label)
-//
-// Class names are kept on the MUI components, so styles/theme.css can still fine-tune layout.
-
 import React, { forwardRef } from 'react';
 import {
   Button, ButtonBase, Link, OutlinedInput, Checkbox, Radio, NativeSelect,

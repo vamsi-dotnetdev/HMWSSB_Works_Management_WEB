@@ -1,8 +1,3 @@
-// Export helpers: Excel (CSV), Word (.doc from HTML) and print / save as PDF.
-// Note: the claude.ai preview blocks downloads and printing; they work when the app runs in a browser.
-
-// In the claude.ai artifact viewer, files are offered through the "downloads" capability;
-// in a normal browser, a regular download link is used.
 let dlPromise = null;
 const getDownloads = () => {
   if (!dlPromise) dlPromise = (window.claude && typeof window.claude.use === 'function') ? Promise.resolve(window.claude.use('downloads')).catch(() => null) : Promise.resolve(null);

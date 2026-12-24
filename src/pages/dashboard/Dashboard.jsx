@@ -1,5 +1,3 @@
-// Executive Dashboard: key numbers (proposals by stage, pending with you, sanctions, tenders, agreements),
-// charts by head of account, and the list of items waiting for the logged-in officer. Every box is clickable.
 import React from 'react';
 import { useStore } from '../../state/store.jsx';
 import { Kpi, StatusTag } from '../../components/common.jsx';

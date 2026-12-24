@@ -1,7 +1,3 @@
-// Entry point: mounts the React app into index.html (#root).
-// Wrapped in: StyledEngineProvider (MUI styles load first, so styles/theme.css can fine-tune them),
-// ThemeProvider (colours and fonts from theme/theme.js), CssBaseline (MUI's base page styles)
-// and StoreProvider (app-wide state).
 import React from 'react';
 import { createRoot } from 'react-dom/client';
 import './styles/theme.css';

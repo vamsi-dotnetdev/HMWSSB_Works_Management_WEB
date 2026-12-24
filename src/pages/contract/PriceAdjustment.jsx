@@ -1,7 +1,3 @@
-// Price adjustment: works ≥ ₹50 lakh and ≥ 18 months, no EOAT with fine; variation beyond ±5% of TS-month rates.
-// Materials (cement, steel, PH items) are adjusted on the material share of the rate and,
-// where G.O.35 applies, labour wage revisions on the labour share of the rate.
-
 import React from 'react';
 import { WorkBar, useWork, Chain, applyChain } from '../../components/ExecCommon.jsx';
 import { paEligible, paRows, MONTHLY, go35On, LABOUR_IDX } from '../../lib/execution.js';

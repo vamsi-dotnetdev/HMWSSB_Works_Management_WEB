@@ -1,7 +1,3 @@
-// Dashboard content for Module II (measurement, billing, QC & SPT safety) and Module III (contract
-// management, dashboards & reports). Module I keeps its own content in Dashboard.jsx.
-// Every card and row opens a screen of the same module. The progress, safety, billing, payment, insight
-// and deviation sections (formerly the separate Execution Dashboard page) come from ExecSections.jsx.
 import React from 'react';
 import { useStore } from '../../state/store.jsx';
 import { Kpi } from '../../components/common.jsx';

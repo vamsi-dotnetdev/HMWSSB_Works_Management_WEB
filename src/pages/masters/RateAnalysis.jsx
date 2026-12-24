@@ -1,14 +1,3 @@
-// Master Data – Rate Analysis (tender 2.1.1.4, SRS MD-03): how each standard-data rate is built up –
-// materials, labour, machinery, area allowance, overheads & contractor's profit – for the
-// 855 analyses in the client's Standard Data 2025-26 ("PH Data" and "Buildings Data" sheets).
-// Extracted by scripts/extract-rate-analysis.mjs into src/data/rate-analysis-2025-26.json,
-// loaded only when this page opens (kept out of the main bundle).
-//
-// Versions (tender 2.1.1.4 "historical versions of Master Data, Year & Month wise"): the base version is
-// the Standard Data 2025-26 with the July 2025 monthly rates. Every New Data item, Observed Data rate or
-// Quotation rate approved by the ENC (Rate Masters → New Data / OD / Quotations) is added to Master Data
-// in the month it was approved. "Version as on" shows Master Data as it stood at the end of that month.
-
 import React, { useEffect, useMemo, useState } from 'react';
 import { useStore } from '../../state/store.jsx';
 import { Kpi, Select } from '../../components/common.jsx';

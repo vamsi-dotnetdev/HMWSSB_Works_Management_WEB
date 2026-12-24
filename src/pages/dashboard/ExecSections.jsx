@@ -1,7 +1,3 @@
-// Execution sections of the main Dashboard (Module II and Module III): progress, safety, billing,
-// monthly payments, insights and deviations across every work under execution.
-// (These were the separate "Execution Dashboard" page; they now sit on the Dashboard of the module they belong to.)
-
 import React from 'react';
 import { useStore } from '../../state/store.jsx';
 import { Select } from '../../components/common.jsx';
